@@ -58,7 +58,7 @@
   <div id="toast-container" class="fixed bottom-20 sm:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
   <!-- Top Header -->
-  <header class="bg-gradient-to-r from-brand-900 via-brand-800 to-cyan-900 text-white shadow-lg sticky top-0 z-30">
+  <header class="hidden bg-gradient-to-r from-brand-900 via-brand-800 to-cyan-900 text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <!-- Virbac Logo + Tap 5 times for Admin-only Organization Sheet Setup -->
@@ -87,9 +87,6 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span id="connection-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Demo Mode
-        </span>
         <!-- Logged-In BO Chip & Logout (Visible after Login) -->
         <div id="header-bo-controls" class="hidden items-center gap-2">
           <span id="header-bo-chip" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-brand-900/80 text-sky-100 border border-sky-400/40"></span>
@@ -119,14 +116,14 @@
     <!-- ==================== AUTH SCREEN: BO LOGIN & REGISTRATION ==================== -->
     <section id="auth-screen" class="max-w-2xl mx-auto space-y-5">
 
-      <!-- Virbac & Brotone Vet Packshot Showcase Card -->
+      <!-- Brotone Vet & Virbac Showcase Card -->
       <div class="bg-gradient-to-r from-brand-900 via-brand-800 to-cyan-900 rounded-2xl shadow-md border border-sky-300/30 p-4 sm:p-5 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="space-y-2 text-center sm:text-left min-w-0">
           <div class="inline-flex items-center bg-white rounded-none border border-white p-[0.5mm] shadow-sm">
             <img
               src="https://in.virbac.com/assets/virbac/build/images/virbac-logo.03fd5e40.svg"
               alt="Virbac Logo"
-              class="h-8 w-auto object-contain"
+              class="h-7 w-auto object-contain"
               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
             />
             <span class="hidden text-brand-900 font-extrabold text-xs">Virbac</span>
@@ -642,7 +639,7 @@
     // =========================================================================
     // 1. CONFIGURATION (SET BEFORE PUSHING TO GITHUB / NETLIFY)
     // =========================================================================
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzjSo8h2BnwlhUHoldgz25Z1v8tW7g3odAtvJXzvLJOT7ZWwkrU_92ATpZfw4BZG8DV/exec'
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzjSo8h2BnwlhUHoldgz25Z1v8tW7g3odAtvJXzvLJOT7ZWwkrU_92ATpZfw4BZG8DV/exec';
     const ADMIN_PIN = '9999';   // Change this before deploying to GitHub/Netlify
     const VIRBAC_LOGO_URL = 'https://in.virbac.com/assets/virbac/build/images/virbac-logo.03fd5e40.svg';
     const BROTONE_LOGO_URL = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj6QZOJyZjT52_f2xXKqoimIYVEdGY5jOeKj14cbRoIf9xHeqkPYPGH-_kcDJdqVoInMqY1Ks-kqhusLal2rlfXCS6zhtIp8SZ1grpSHbaNkNkqqjGZwFFqx9EFAY9f2dqO9xp09pwg3NzjIgwLHQEkmgfqtPaJlZffEwafLap0P1_8IjsAMPTp7T38akc/s320/1796495127904-a0be95e6-bbac-4505-8572-d538b5a1b243_1%20-%202.jpg';
@@ -1537,53 +1534,11 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(48, 48, W - 96, H - 96);
 
-      // Virbac Logo enlarged with a tight ~0.5mm (~2px) white border around the logo
-      const virbacPad = 2;
-      let virbacBoxW = 292;
-      let virbacBoxH = 100;
-      let virbacImgDraw = null;
-
-      try {
-        const virbacImg = await loadImageAsync(VIRBAC_LOGO_URL);
-        const targetImgH = 96;
-        const aspect = (virbacImg.width && virbacImg.height) ? (virbacImg.width / virbacImg.height) : 2.9;
-        const targetImgW = Math.min(340, Math.round(targetImgH * aspect));
-        virbacBoxW = targetImgW + virbacPad * 2;
-        virbacBoxH = targetImgH + virbacPad * 2;
-        virbacImgDraw = { img: virbacImg, w: targetImgW, h: targetImgH };
-      } catch (e) {
-        virbacBoxW = 240;
-        virbacBoxH = 92;
-      }
-
-      const virbacX = 76;
-      const virbacY = 66;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(virbacX, virbacY, virbacBoxW, virbacBoxH);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = virbacPad;
-      ctx.strokeRect(virbacX, virbacY, virbacBoxW, virbacBoxH);
-
-      if (virbacImgDraw) {
-        ctx.drawImage(
-          virbacImgDraw.img,
-          virbacX + virbacPad,
-          virbacY + virbacPad,
-          virbacImgDraw.w,
-          virbacImgDraw.h
-        );
-      } else {
-        ctx.fillStyle = '#0c2d57';
-        ctx.font = '900 38px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Virbac', virbacX + virbacBoxW / 2, virbacY + virbacBoxH * 0.65);
-      }
-
-      // Brotone Vet Logo with crisp white border
-      const brotoneX = virbacX + virbacBoxW + 20;
-      const brotoneY = 70;
-      const brotoneW = 270;
-      const brotoneH = 96;
+      // Left End: Brotone Vet Logo
+      const brotoneX = 76;
+      const brotoneY = 72;
+      const brotoneW = 290;
+      const brotoneH = 104;
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(brotoneX, brotoneY, brotoneW, brotoneH);
@@ -1593,7 +1548,7 @@
 
       try {
         const brotoneImg = await loadImageAsync(BROTONE_LOGO_URL);
-        const pad = 6;
+        const pad = 8;
         const maxW = brotoneW - pad * 2;
         const maxH = brotoneH - pad * 2;
         const scale = Math.min(maxW / (brotoneImg.width || maxW), maxH / (brotoneImg.height || maxH));
@@ -1609,18 +1564,14 @@
         ctx.fillText('BROTONE VET', brotoneX + brotoneW / 2, brotoneY + brotoneH * 0.63);
       }
 
-      // Brotone Vet packshot container on top-right
-      await drawBrotonePackshot(ctx, 920, 46, 224, 256);
+      // Right End: Brotone Vet Packshot
+      await drawBrotonePackshot(ctx, 916, 52, 208, 236);
 
-      // Campaign Title
+      // Center: Main Title Only (no subtitle line below it)
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 50px Inter, sans-serif';
-      ctx.fillText('TRUST, QUALITY & LEGACY', W / 2, 238);
-
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = '700 22px Inter, sans-serif';
-      ctx.fillText('FARMER PARTNERSHIP JOURNEY', W / 2, 274);
+      ctx.font = '900 42px Inter, sans-serif';
+      ctx.fillText('TRUST, QUALITY & LEGACY', 640, 140);
 
       const slots = [
         { key: 'trust', label: 'TRUST' },
@@ -1631,9 +1582,11 @@
       const gap = 36;
       const totalW = W - 160;
       const cardW = (totalW - gap * 2) / 3;
-      const cardH = 540;
+      const cardH = 445;
+      const labelH = 48;
+      const labelGap = 14;
       const startX = 80;
-      const startY = 325;
+      const startY = 305;
 
       for (let i = 0; i < slots.length; i++) {
         const slot = slots[i];
@@ -1658,30 +1611,31 @@
           }
         }
 
-        const pillW = 166;
-        const pillH = 44;
+        // Pillar label placed below each photo card
+        const pillW = 190;
         const pillX = x + (cardW - pillW) / 2;
-        const pillY = y + cardH - pillH - 18;
+        const pillY = y + cardH + labelGap;
         ctx.fillStyle = '#fbbf24';
         ctx.beginPath();
-        ctx.roundRect(pillX, pillY, pillW, pillH, 22);
+        ctx.roundRect(pillX, pillY, pillW, labelH, 24);
         ctx.fill();
 
         ctx.fillStyle = '#0c2d57';
-        ctx.font = '900 20px Inter, sans-serif';
+        ctx.font = '900 22px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(slot.label, x + cardW / 2, pillY + 29);
+        ctx.fillText(slot.label, x + cardW / 2, pillY + 31);
       }
 
-      // Bottom Farmer Name & Farm Name only
+      // Bottom Farmer Name & Farm Name in large bold typography
+      const bottomBaseY = startY + cardH + labelGap + labelH + 62;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 44px Inter, sans-serif';
-      ctx.fillText((farmer.name || 'Farmer Name').toUpperCase(), W / 2, 965);
+      ctx.font = '900 62px Inter, sans-serif';
+      ctx.fillText((farmer.name || 'Farmer Name').toUpperCase(), W / 2, bottomBaseY, W - 140);
 
       ctx.fillStyle = '#fbbf24';
-      ctx.font = '700 32px Inter, sans-serif';
-      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, 1022);
+      ctx.font = '800 46px Inter, sans-serif';
+      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, bottomBaseY + 64, W - 140);
     }
 
     async function buildCollageDataUrl(farmer) {
@@ -1827,15 +1781,8 @@
     }
 
     function updateConnectionBadge(isLive) {
-      const badge = document.getElementById('connection-badge');
-      if (!badge) return;
-      if (isLive) {
-        badge.className = 'hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Live Organization Sheet';
-      } else {
-        badge.className = 'hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Demo Mode';
-      }
+      // Demo Mode badge removed per request
+      void isLive;
     }
 
     async function syncFromGoogleSheets(url) {
