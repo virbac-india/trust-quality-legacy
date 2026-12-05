@@ -562,7 +562,7 @@
       </div>
 
       <div class="p-4 sm:p-5 bg-slate-100 flex items-center justify-center">
-        <canvas id="collage-canvas" class="w-full max-w-[460px] aspect-square rounded-xl shadow-lg bg-brand-900"></canvas>
+        <canvas id="collage-canvas" class="w-full max-w-[460px] aspect-[10/7] rounded-xl shadow-lg bg-brand-900"></canvas>
       </div>
 
       <div class="p-4 sm:px-5 bg-white border-t border-slate-200 flex flex-col sm:flex-row gap-2.5">
@@ -1530,11 +1530,11 @@
     async function renderCollageToCanvas(canvas, farmer) {
       const ctx = canvas.getContext('2d');
       const W = 1200;
-      const H = 1200;
+      const H = 840;
       canvas.width = W;
       canvas.height = H;
 
-      // Deep cyan-blue texture matching the reference frame
+      // Deep cyan-blue texture matching the Live Frame Preview
       const bg = ctx.createLinearGradient(0, 0, W, H);
       bg.addColorStop(0, '#082f49');
       bg.addColorStop(0.5, '#0c4a6e');
@@ -1543,40 +1543,40 @@
       ctx.fillRect(0, 0, W, H);
 
       // Subtle radial highlight texture
-      const glow = ctx.createRadialGradient(W * 0.5, H * 0.42, 60, W * 0.5, H * 0.42, 680);
+      const glow = ctx.createRadialGradient(W * 0.5, H * 0.45, 50, W * 0.5, H * 0.45, 560);
       glow.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
       glow.addColorStop(1, 'rgba(8, 47, 73, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, W, H);
 
-      // Thin gold border matching the reference frame
+      // Gold border matching the Live Frame Preview
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.roundRect(28, 28, W - 56, H - 56, 28);
+      ctx.roundRect(22, 22, W - 44, H - 44, 24);
       ctx.stroke();
 
       // Virbac Logo on top-left with tight 0.5mm white border (Brotone logo removed)
       const virbacPad = 2;
-      let virbacBoxW = 236;
-      let virbacBoxH = 84;
+      let virbacBoxW = 200;
+      let virbacBoxH = 68;
       let virbacImgDraw = null;
 
       try {
         const virbacImg = await loadImageAsync(VIRBAC_LOGO_URL);
-        const targetImgH = 80;
+        const targetImgH = 64;
         const aspect = (virbacImg.width && virbacImg.height) ? (virbacImg.width / virbacImg.height) : 2.8;
-        const targetImgW = Math.min(280, Math.round(targetImgH * aspect));
+        const targetImgW = Math.min(240, Math.round(targetImgH * aspect));
         virbacBoxW = targetImgW + virbacPad * 2;
         virbacBoxH = targetImgH + virbacPad * 2;
         virbacImgDraw = { img: virbacImg, w: targetImgW, h: targetImgH };
       } catch (e) {
-        virbacBoxW = 210;
-        virbacBoxH = 80;
+        virbacBoxW = 180;
+        virbacBoxH = 64;
       }
 
-      const virbacX = 72;
-      const virbacY = 66;
+      const virbacX = 56;
+      const virbacY = 48;
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(virbacX, virbacY, virbacBoxW, virbacBoxH);
       ctx.strokeStyle = '#ffffff';
@@ -1593,41 +1593,42 @@
         );
       } else {
         ctx.fillStyle = '#0c2d57';
-        ctx.font = '900 34px Inter, sans-serif';
+        ctx.font = '900 30px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Virbac', virbacX + virbacBoxW / 2, virbacY + virbacBoxH * 0.65);
       }
 
       // Centered Campaign Title
-      const headerCenterY = virbacY + virbacBoxH / 2 + 13;
+      const headerCenterY = virbacY + virbacBoxH / 2 + 11;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fbbf24';
-      ctx.font = '900 44px Inter, sans-serif';
-      ctx.fillText('TRUST, QUALITY & LEGACY', W / 2 + 125, headerCenterY, W - 460);
+      ctx.font = '900 36px Inter, sans-serif';
+      ctx.fillText('TRUST, QUALITY & LEGACY', W / 2 + 100, headerCenterY, W - 380);
 
-      // Subtle divider line below header
-      const dividerY = virbacY + virbacBoxH + 26;
+      // Subtle divider line below header matching Live Frame Preview
+      const dividerY = virbacY + virbacBoxH + 22;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(72, dividerY);
-      ctx.lineTo(W - 72, dividerY);
+      ctx.moveTo(56, dividerY);
+      ctx.lineTo(W - 56, dividerY);
       ctx.stroke();
 
-      // 3 Photo Cards with TRUST, QUALITY & LEGACY below each image
+      // 3 Photo Cards matching Live Frame Preview proportions
       const slots = [
         { key: 'trust', label: 'TRUST' },
         { key: 'quality', label: 'QUALITY' },
         { key: 'legacy', label: 'LEGACY' }
       ];
 
-      const gap = 28;
-      const totalW = W - 144;
+      const gap = 24;
+      const totalW = W - 112;
       const cardW = (totalW - gap * 2) / 3;
-      const cardH = 490;
-      const labelH = 58;
-      const startX = 72;
-      const startY = dividerY + 26;
+      const photoH = 310;
+      const footerH = 44;
+      const cardH = photoH + footerH;
+      const startX = 56;
+      const startY = dividerY + 22;
 
       for (let i = 0; i < slots.length; i++) {
         const slot = slots[i];
@@ -1638,50 +1639,51 @@
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(x, y, cardW, cardH + labelH, 18);
+        ctx.roundRect(x, y, cardW, cardH, 16);
         ctx.fill();
         ctx.stroke();
 
-        const photoPad = 6;
-        const photoW = cardW - photoPad * 2;
-        const photoH = cardH - photoPad;
         const src = farmer.photos && farmer.photos[slot.key];
         if (src) {
           try {
             const img = await loadImageAsync(src);
-            drawCoverImage(ctx, img, x + photoPad, y + photoPad, photoW, photoH, 14);
+            drawCoverImage(ctx, img, x + 4, y + 4, cardW - 8, photoH - 4, 12);
           } catch (e) {
             ctx.fillStyle = '#1e293b';
             ctx.beginPath();
-            ctx.roundRect(x + photoPad, y + photoPad, photoW, photoH, 14);
+            ctx.roundRect(x + 4, y + 4, cardW - 8, photoH - 4, 12);
             ctx.fill();
           }
         }
 
+        // Bottom strip inside each card matching Live Frame Preview
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+        ctx.fillRect(x + 2, y + photoH, cardW - 4, footerH - 2);
+
         ctx.fillStyle = '#fbbf24';
-        ctx.font = '900 24px Inter, sans-serif';
+        ctx.font = '900 20px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(slot.label, x + cardW / 2, y + cardH + 38);
+        ctx.fillText(slot.label, x + cardW / 2, y + photoH + 29);
       }
 
-      // Subtle divider line above Farmer Name & Farm Name
-      const bottomLineY = startY + cardH + labelH + 24;
+      // Subtle divider line above Farmer Name & Farm Name matching Live Frame Preview
+      const bottomLineY = startY + cardH + 22;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(72, bottomLineY);
-      ctx.lineTo(W - 72, bottomLineY);
+      ctx.moveTo(56, bottomLineY);
+      ctx.lineTo(W - 56, bottomLineY);
       ctx.stroke();
 
-      // Large Farmer Name & Farm Name
+      // Farmer Name & Farm Name scaled to Live Frame Preview
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 80px Inter, sans-serif';
-      ctx.fillText(farmer.name || 'Farmer Name', W / 2, bottomLineY + 98, W - 150);
+      ctx.font = '900 56px Inter, sans-serif';
+      ctx.fillText(farmer.name || 'Farmer Name', W / 2, bottomLineY + 68, W - 120);
 
       ctx.fillStyle = '#fbbf24';
-      ctx.font = '800 58px Inter, sans-serif';
-      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, bottomLineY + 174, W - 150);
+      ctx.font = '800 42px Inter, sans-serif';
+      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, bottomLineY + 122, W - 120);
     }
 
     async function buildCollageDataUrl(farmer) {
