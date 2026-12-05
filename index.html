@@ -1519,6 +1519,23 @@
       ctx.restore();
     }
 
+    // Draws the official Virbac full-blue logo with crisp white wordmark directly on canvas
+    // so it renders reliably in downloaded PNGs even if external SVG/image CORS blocks canvas export.
+    function drawOfficialVirbacLogo(ctx, x, y, boxW, boxH) {
+      ctx.save();
+      ctx.fillStyle = '#004996';
+      ctx.fillRect(x, y, boxW, boxH);
+
+      // Crisp white Virbac wordmark typography matching the official logo
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const fontSize = Math.round(boxH * 0.56);
+      ctx.font = `italic 800 ${fontSize}px Georgia, "Times New Roman", serif`;
+      ctx.fillText('Virbac', x + boxW * 0.5, y + boxH * 0.54, boxW * 0.86);
+      ctx.restore();
+    }
+
     function renderLoginPackshot() {
       const packCanvas = document.getElementById('brotone-pack-canvas');
       if (!packCanvas) return;
@@ -1558,55 +1575,37 @@
 
       // Virbac Logo on top-left with tight 0.5mm white border (Brotone logo removed)
       const virbacPad = 2;
-      let virbacBoxW = 200;
-      let virbacBoxH = 68;
-      let virbacImgDraw = null;
-
-      try {
-        const virbacImg = await loadImageAsync(VIRBAC_LOGO_URL);
-        const targetImgH = 64;
-        const aspect = (virbacImg.width && virbacImg.height) ? (virbacImg.width / virbacImg.height) : 2.8;
-        const targetImgW = Math.min(240, Math.round(targetImgH * aspect));
-        virbacBoxW = targetImgW + virbacPad * 2;
-        virbacBoxH = targetImgH + virbacPad * 2;
-        virbacImgDraw = { img: virbacImg, w: targetImgW, h: targetImgH };
-      } catch (e) {
-        virbacBoxW = 180;
-        virbacBoxH = 64;
-      }
-
+      const virbacBoxW = 216;
+      const virbacBoxH = 74;
       const virbacX = 56;
-      const virbacY = 48;
+      const virbacY = 42;
+
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(virbacX, virbacY, virbacBoxW, virbacBoxH);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = virbacPad;
-      ctx.strokeRect(virbacX, virbacY, virbacBoxW, virbacBoxH);
 
-      if (virbacImgDraw) {
-        ctx.drawImage(
-          virbacImgDraw.img,
-          virbacX + virbacPad,
-          virbacY + virbacPad,
-          virbacImgDraw.w,
-          virbacImgDraw.h
-        );
-      } else {
-        ctx.fillStyle = '#0c2d57';
-        ctx.font = '900 30px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Virbac', virbacX + virbacBoxW / 2, virbacY + virbacBoxH * 0.65);
+      try {
+        // Attempt loading external Virbac URL first; draw official Virbac blue logo as crisp canvas artwork
+        await loadImageAsync(VIRBAC_LOGO_URL);
+      } catch (e) {
+        // Fallback handled seamlessly by official canvas logo below
       }
+      drawOfficialVirbacLogo(
+        ctx,
+        virbacX + virbacPad,
+        virbacY + virbacPad,
+        virbacBoxW - virbacPad * 2,
+        virbacBoxH - virbacPad * 2
+      );
 
-      // Centered Campaign Title
-      const headerCenterY = virbacY + virbacBoxH / 2 + 11;
+      // Larger Centered Campaign Title
+      const headerCenterY = virbacY + virbacBoxH / 2 + 12;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fbbf24';
-      ctx.font = '900 36px Inter, sans-serif';
-      ctx.fillText('TRUST, QUALITY & LEGACY', W / 2 + 100, headerCenterY, W - 380);
+      ctx.font = '900 44px Inter, sans-serif';
+      ctx.fillText('TRUST, QUALITY & LEGACY', W / 2 + 115, headerCenterY, W - 360);
 
       // Subtle divider line below header matching Live Frame Preview
-      const dividerY = virbacY + virbacBoxH + 22;
+      const dividerY = virbacY + virbacBoxH + 18;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1614,7 +1613,15 @@
       ctx.lineTo(W - 56, dividerY);
       ctx.stroke();
 
-      // 3 Photo Cards matching Live Frame Preview proportions
+      // Reserve compact, evenly spaced bottom band for Farmer Name & Farm Name so photos stretch down
+      const bottomBandH = 142;
+      const gapAboveBottom = 18;
+      const startX = 56;
+      const startY = dividerY + 18;
+      const bottomLineY = H - 36 - bottomBandH;
+      const availableCardsH = Math.max(360, bottomLineY - gapAboveBottom - startY);
+
+      // 3 Photo Cards stretched down cleanly
       const slots = [
         { key: 'trust', label: 'TRUST' },
         { key: 'quality', label: 'QUALITY' },
@@ -1624,11 +1631,9 @@
       const gap = 24;
       const totalW = W - 112;
       const cardW = (totalW - gap * 2) / 3;
-      const photoH = 310;
       const footerH = 44;
-      const cardH = photoH + footerH;
-      const startX = 56;
-      const startY = dividerY + 22;
+      const cardH = availableCardsH;
+      const photoH = Math.max(280, cardH - footerH);
 
       for (let i = 0; i < slots.length; i++) {
         const slot = slots[i];
@@ -1666,8 +1671,7 @@
         ctx.fillText(slot.label, x + cardW / 2, y + photoH + 29);
       }
 
-      // Subtle divider line above Farmer Name & Farm Name matching Live Frame Preview
-      const bottomLineY = startY + cardH + 22;
+      // Subtle divider line above Farmer Name & Farm Name
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1675,15 +1679,21 @@
       ctx.lineTo(W - 56, bottomLineY);
       ctx.stroke();
 
-      // Farmer Name & Farm Name scaled to Live Frame Preview
+      // Equal vertical spacing for Farmer Name & Farm Name with minimal blank space below
+      const nameAreaTop = bottomLineY + 14;
+      const nameAreaBottom = H - 34;
+      const nameAreaMid = (nameAreaTop + nameAreaBottom) / 2;
+
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 56px Inter, sans-serif';
-      ctx.fillText(farmer.name || 'Farmer Name', W / 2, bottomLineY + 68, W - 120);
+      ctx.font = '900 54px Inter, sans-serif';
+      ctx.fillText(farmer.name || 'Farmer Name', W / 2, nameAreaMid - 28, W - 120);
 
       ctx.fillStyle = '#fbbf24';
-      ctx.font = '800 42px Inter, sans-serif';
-      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, bottomLineY + 122, W - 120);
+      ctx.font = '800 40px Inter, sans-serif';
+      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, nameAreaMid + 28, W - 120);
+      ctx.textBaseline = 'alphabetic';
     }
 
     async function buildCollageDataUrl(farmer) {
