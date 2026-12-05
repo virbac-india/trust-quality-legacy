@@ -449,8 +449,8 @@
           </div>
 
           <div class="rounded-2xl bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 p-3.5 sm:p-4 border-2 border-amber-400/70 shadow-inner space-y-3">
-            <div class="flex items-center justify-between gap-2 border-b border-amber-300/30 pb-2">
-              <div class="bg-white border border-white rounded-none p-[0.5mm] flex items-center">
+            <div class="grid grid-cols-3 items-center gap-2 border-b border-amber-300/30 pb-2">
+              <div class="justify-self-start bg-white border border-white rounded-none p-[0.5mm] flex items-center">
                 <img
                   src="https://in.virbac.com/assets/virbac/build/images/virbac-logo.03fd5e40.svg"
                   alt="Virbac"
@@ -459,15 +459,10 @@
                 />
                 <span class="hidden text-brand-900 font-extrabold text-[10px]">Virbac</span>
               </div>
-              <div class="p-[2.5px] rounded-none bg-white border border-white flex items-center">
-                <img
-                  src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj6QZOJyZjT52_f2xXKqoimIYVEdGY5jOeKj14cbRoIf9xHeqkPYPGH-_kcDJdqVoInMqY1Ks-kqhusLal2rlfXCS6zhtIp8SZ1grpSHbaNkNkqqjGZwFFqx9EFAY9f2dqO9xp09pwg3NzjIgwLHQEkmgfqtPaJlZffEwafLap0P1_8IjsAMPTp7T38akc/s320/1796495127904-a0be95e6-bbac-4505-8572-d538b5a1b243_1%20-%202.jpg"
-                  alt="Brotone Vet"
-                  class="h-5 w-auto object-contain"
-                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-                />
-                <span class="hidden bg-amber-400 px-1 text-brand-900 text-[10px] font-black uppercase">Brotone Vet</span>
-              </div>
+              <p class="col-span-2 sm:col-span-1 text-center text-[10px] sm:text-xs font-extrabold tracking-wider text-amber-300 uppercase truncate">
+                TRUST, QUALITY &amp; LEGACY
+              </p>
+              <div class="hidden sm:block"></div>
             </div>
 
             <div class="grid grid-cols-3 gap-2">
@@ -1523,27 +1518,79 @@
       canvas.width = W;
       canvas.height = H;
 
-      // Lighter warm Brotone Vet packshot orange/amber gradient
+      // Deep blue & gold frame matching the reference preview
       const bg = ctx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, '#fdba74');
-      bg.addColorStop(0.55, '#f59e0b');
-      bg.addColorStop(1, '#fb923c');
+      bg.addColorStop(0, '#0c2d57');
+      bg.addColorStop(0.55, '#075985');
+      bg.addColorStop(1, '#0f172a');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Clean double border frame with balanced margin
-      ctx.strokeStyle = '#fef08a';
+      // Clean double border frame
+      ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 8;
       ctx.strokeRect(32, 32, W - 64, H - 64);
-      ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
       ctx.lineWidth = 2;
       ctx.strokeRect(48, 48, W - 96, H - 96);
 
-      // Campaign Title centered cleanly (CAMPAIGN JOURNEY removed)
+      // Virbac Logo on top-left with tight 0.5mm white border (Brotone logo removed)
+      const virbacPad = 2;
+      let virbacBoxW = 240;
+      let virbacBoxH = 82;
+      let virbacImgDraw = null;
+
+      try {
+        const virbacImg = await loadImageAsync(VIRBAC_LOGO_URL);
+        const targetImgH = 78;
+        const aspect = (virbacImg.width && virbacImg.height) ? (virbacImg.width / virbacImg.height) : 2.9;
+        const targetImgW = Math.min(280, Math.round(targetImgH * aspect));
+        virbacBoxW = targetImgW + virbacPad * 2;
+        virbacBoxH = targetImgH + virbacPad * 2;
+        virbacImgDraw = { img: virbacImg, w: targetImgW, h: targetImgH };
+      } catch (e) {
+        virbacBoxW = 210;
+        virbacBoxH = 80;
+      }
+
+      const virbacX = 76;
+      const virbacY = 74;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(virbacX, virbacY, virbacBoxW, virbacBoxH);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = virbacPad;
+      ctx.strokeRect(virbacX, virbacY, virbacBoxW, virbacBoxH);
+
+      if (virbacImgDraw) {
+        ctx.drawImage(
+          virbacImgDraw.img,
+          virbacX + virbacPad,
+          virbacY + virbacPad,
+          virbacImgDraw.w,
+          virbacImgDraw.h
+        );
+      } else {
+        ctx.fillStyle = '#0c2d57';
+        ctx.font = '900 34px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Virbac', virbacX + virbacBoxW / 2, virbacY + virbacBoxH * 0.65);
+      }
+
+      // Center Campaign Title aligned with header row
+      const headerCenterY = virbacY + virbacBoxH / 2 + 12;
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '900 48px Inter, sans-serif';
-      ctx.fillText('TRUST • QUALITY • LEGACY', W / 2, 134);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 42px Inter, sans-serif';
+      ctx.fillText('TRUST, QUALITY & LEGACY', W / 2 + 75, headerCenterY, W - 460);
+
+      // Divider line under header
+      const dividerY = virbacY + virbacBoxH + 26;
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(76, dividerY);
+      ctx.lineTo(W - 76, dividerY);
+      ctx.stroke();
 
       // 3 Photo Cards + Labels Below Each Photo
       const slots = [
@@ -1555,10 +1602,10 @@
       const gap = 30;
       const totalW = W - 152;
       const cardW = (totalW - gap * 2) / 3;
-      const cardH = 515;
-      const labelH = 60;
+      const cardH = 495;
+      const labelH = 58;
       const startX = 76;
-      const startY = 182;
+      const startY = dividerY + 24;
 
       for (let i = 0; i < slots.length; i++) {
         const slot = slots[i];
@@ -1566,10 +1613,10 @@
         const y = startY;
 
         ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.roundRect(x, y, cardW, cardH + labelH, 12);
+        ctx.roundRect(x, y, cardW, cardH + labelH, 14);
         ctx.fill();
         ctx.stroke();
 
@@ -1580,43 +1627,38 @@
         if (src) {
           try {
             const img = await loadImageAsync(src);
-            drawCoverImage(ctx, img, x + photoPad, y + photoPad, photoW, photoH, 8);
+            drawCoverImage(ctx, img, x + photoPad, y + photoPad, photoW, photoH, 10);
           } catch (e) {
             ctx.fillStyle = '#1e293b';
             ctx.beginPath();
-            ctx.roundRect(x + photoPad, y + photoPad, photoW, photoH, 8);
+            ctx.roundRect(x + photoPad, y + photoPad, photoW, photoH, 10);
             ctx.fill();
           }
         }
 
-        ctx.fillStyle = '#facc15';
-        ctx.font = '900 26px Inter, sans-serif';
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '900 25px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(slot.label, x + cardW / 2, y + cardH + 39);
+        ctx.fillText(slot.label, x + cardW / 2, y + cardH + 38);
       }
 
-      // Bottom Panel sized tightly to fit the frame cleanly with minimal bottom gap
-      const panelX = 76;
-      const panelY = startY + cardH + labelH + 24;
-      const panelW = W - 152;
-      const panelH = 266;
-
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-      ctx.strokeStyle = '#fef08a';
-      ctx.lineWidth = 3;
+      // Bottom Farmer Name & Farm Name cleanly fitted with minimal bottom gap
+      const bottomStartY = startY + cardH + labelH + 22;
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(panelX, panelY, panelW, panelH, 14);
-      ctx.fill();
+      ctx.moveTo(76, bottomStartY);
+      ctx.lineTo(W - 76, bottomStartY);
       ctx.stroke();
 
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 76px Inter, sans-serif';
-      ctx.fillText(farmer.name || 'Farmer Name', W / 2, panelY + 106, panelW - 56);
+      ctx.font = '900 78px Inter, sans-serif';
+      ctx.fillText(farmer.name || 'Farmer Name', W / 2, bottomStartY + 96, W - 160);
 
-      ctx.fillStyle = '#facc15';
-      ctx.font = '800 54px Inter, sans-serif';
-      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, panelY + 194, panelW - 56);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '800 56px Inter, sans-serif';
+      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, bottomStartY + 174, W - 160);
     }
 
     async function buildCollageDataUrl(farmer) {
