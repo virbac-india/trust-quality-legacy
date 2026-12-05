@@ -312,6 +312,9 @@
           <button type="button" onclick="openEditBOProfile()" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-100 text-brand-800 text-xs font-bold border border-emerald-300 transition cursor-pointer">
             ✎ Update My HQ Details
           </button>
+          <button type="button" onclick="logoutBO()" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition cursor-pointer">
+            🚪 Logout
+          </button>
         </div>
       </div>
 
@@ -1520,27 +1523,27 @@
       canvas.width = W;
       canvas.height = H;
 
-      // Rich emerald-teal to deep navy gradient matching the crisp Before.jpeg look
+      // Rich emerald gradient matching the reference collage
       const bg = ctx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, '#065f46');
-      bg.addColorStop(0.52, '#047857');
-      bg.addColorStop(1, '#0c2d57');
+      bg.addColorStop(0, '#047857');
+      bg.addColorStop(0.55, '#065f46');
+      bg.addColorStop(1, '#064e3b');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Clean double gold border frame
+      // Double gold border frame
       ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 8;
       ctx.strokeRect(32, 32, W - 64, H - 64);
-      ctx.strokeStyle = 'rgba(251,191,36,0.45)';
+      ctx.strokeStyle = 'rgba(251,191,36,0.5)';
       ctx.lineWidth = 2;
       ctx.strokeRect(48, 48, W - 96, H - 96);
 
       // Top-Left: Brotone Vet Logo
       const brotoneX = 76;
-      const brotoneY = 66;
-      const brotoneW = 240;
-      const brotoneH = 88;
+      const brotoneY = 64;
+      const brotoneW = 228;
+      const brotoneH = 84;
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
@@ -1561,17 +1564,17 @@
         ctx.beginPath();
         ctx.roundRect(brotoneX + 4, brotoneY + 4, brotoneW - 8, brotoneH - 8, 10);
         ctx.fill();
-        ctx.fillStyle = '#0c2d57';
-        ctx.font = '900 30px Inter, sans-serif';
+        ctx.fillStyle = '#064e3b';
+        ctx.font = '900 28px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('BROTONE VET', brotoneX + brotoneW / 2, brotoneY + brotoneH * 0.63);
       }
 
       // Top-Right: Brotone Vet Packshot
-      const packX = 954;
+      const packX = 958;
       const packY = 58;
-      const packW = 170;
-      const packH = 195;
+      const packW = 166;
+      const packH = 192;
       ctx.save();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
@@ -1580,25 +1583,24 @@
       ctx.restore();
       await drawBrotonePackshot(ctx, packX, packY, packW, packH);
 
-      // Center Header: Campaign Name only (spaced cleanly between top-left & top-right elements)
+      // Center Header: Campaign Name only
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 36px Inter, sans-serif';
-      ctx.fillText('TRUST, QUALITY & LEGACY', 636, 122, 580);
+      ctx.fillText('TRUST, QUALITY & LEGACY', 632, 122, 570);
 
-      // 3 Photo Cards + Labels Below Each Photo
+      // 3 Photo Cards + Labels Below Each Photo (matching reference style)
       const slots = [
         { key: 'trust', label: 'TRUST' },
         { key: 'quality', label: 'QUALITY' },
         { key: 'legacy', label: 'LEGACY' }
       ];
 
-      const gap = 32;
+      const gap = 30;
       const totalW = W - 152;
       const cardW = (totalW - gap * 2) / 3;
       const cardH = 445;
-      const labelH = 46;
-      const labelGap = 14;
+      const labelH = 54;
       const startX = 76;
       const startY = 274;
 
@@ -1607,65 +1609,60 @@
         const x = startX + i * (cardW + gap);
         const y = startY;
 
+        // Outer gold border wrapping photo + bottom label
+        ctx.fillStyle = 'rgba(6, 78, 59, 0.72)';
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.roundRect(x - 4, y - 4, cardW + 8, cardH + 8, 18);
+        ctx.roundRect(x, y, cardW, cardH + labelH, 16);
+        ctx.fill();
         ctx.stroke();
 
+        const photoPad = 6;
+        const photoW = cardW - photoPad * 2;
+        const photoH = cardH - photoPad;
         const src = farmer.photos && farmer.photos[slot.key];
         if (src) {
           try {
             const img = await loadImageAsync(src);
-            drawCoverImage(ctx, img, x, y, cardW, cardH, 14);
+            drawCoverImage(ctx, img, x + photoPad, y + photoPad, photoW, photoH, 12);
           } catch (e) {
             ctx.fillStyle = '#1e293b';
             ctx.beginPath();
-            ctx.roundRect(x, y, cardW, cardH, 14);
+            ctx.roundRect(x + photoPad, y + photoPad, photoW, photoH, 12);
             ctx.fill();
           }
         }
 
         // Pillar label placed neatly below each photo card
-        const pillW = cardW;
-        const pillX = x;
-        const pillY = y + cardH + labelGap;
-        ctx.fillStyle = 'rgba(12, 45, 87, 0.78)';
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(pillX, pillY, pillW, labelH, 12);
-        ctx.fill();
-        ctx.stroke();
-
         ctx.fillStyle = '#fbbf24';
-        ctx.font = '900 22px Inter, sans-serif';
+        ctx.font = '900 24px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(slot.label, x + cardW / 2, pillY + 30);
+        ctx.fillText(slot.label, x + cardW / 2, y + cardH + 36);
       }
 
-      // Elegant Bottom Banner Panel with Large Farmer Name & Farm Name
+      // Bottom Panel with only Farmer Name & Farm Name
       const panelX = 76;
-      const panelY = startY + cardH + labelGap + labelH + 22;
+      const panelY = startY + cardH + labelH + 22;
       const panelW = W - 152;
-      const panelH = 196;
+      const panelH = 192;
 
-      ctx.fillStyle = 'rgba(12, 45, 87, 0.62)';
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
-      ctx.lineWidth = 2.5;
+      ctx.fillStyle = 'rgba(6, 78, 59, 0.72)';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(panelX, panelY, panelW, panelH, 20);
+      ctx.roundRect(panelX, panelY, panelW, panelH, 18);
       ctx.fill();
       ctx.stroke();
 
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 68px Inter, sans-serif';
-      ctx.fillText(farmer.name || 'Farmer Name', W / 2, panelY + 86, panelW - 56);
+      ctx.fillText(farmer.name || 'Farmer Name', W / 2, panelY + 84, panelW - 56);
 
       ctx.fillStyle = '#fbbf24';
       ctx.font = '800 50px Inter, sans-serif';
-      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, panelY + 154, panelW - 56);
+      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, panelY + 152, panelW - 56);
     }
 
     async function buildCollageDataUrl(farmer) {
