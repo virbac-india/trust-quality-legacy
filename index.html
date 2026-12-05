@@ -9,12 +9,12 @@
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          fontFamily: { sans: ['"Noto Sans"', 'sans-serif'] },
           colors: {
             brand: {
               50: '#eff6ff',
@@ -36,7 +36,7 @@
   </script>
   <style>
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Noto Sans', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
     .safe-bottom {
@@ -739,7 +739,7 @@
       g.fillStyle = 'rgba(15,23,42,0.72)';
       g.fillRect(0, 412, 480, 68);
       g.fillStyle = '#ffffff';
-      g.font = 'bold 26px Inter, sans-serif';
+      g.font = 'bold 26px "Noto Sans", sans-serif';
       g.textAlign = 'center';
       g.fillText(`${label} VISIT`, 240, 455);
       return c.toDataURL('image/jpeg', 0.85);
@@ -1573,39 +1573,19 @@
       ctx.roundRect(22, 22, W - 44, H - 44, 24);
       ctx.stroke();
 
-      // Virbac Logo on top-left with tight 0.5mm white border (Brotone logo removed)
-      const virbacPad = 2;
-      const virbacBoxW = 216;
-      const virbacBoxH = 74;
-      const virbacX = 56;
-      const virbacY = 42;
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(virbacX, virbacY, virbacBoxW, virbacBoxH);
-
-      try {
-        // Attempt loading external Virbac URL first; draw official Virbac blue logo as crisp canvas artwork
-        await loadImageAsync(VIRBAC_LOGO_URL);
-      } catch (e) {
-        // Fallback handled seamlessly by official canvas logo below
-      }
-      drawOfficialVirbacLogo(
-        ctx,
-        virbacX + virbacPad,
-        virbacY + virbacPad,
-        virbacBoxW - virbacPad * 2,
-        virbacBoxH - virbacPad * 2
-      );
-
-      // Larger Centered Campaign Title
-      const headerCenterY = virbacY + virbacBoxH / 2 + 12;
+      // Top-Center Campaign Title (Virbac logo removed from final collage)
+      const headerTop = 44;
+      const headerH = 68;
+      const headerCenterY = headerTop + headerH / 2;
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.fillStyle = '#fbbf24';
-      ctx.font = '900 44px Inter, sans-serif';
-      ctx.fillText('TRUST, QUALITY & LEGACY', W / 2 + 115, headerCenterY, W - 360);
+      ctx.font = '900 46px "Noto Sans", sans-serif';
+      ctx.fillText('TRUST, QUALITY & LEGACY', W / 2, headerCenterY, W - 120);
+      ctx.textBaseline = 'alphabetic';
 
-      // Subtle divider line below header matching Live Frame Preview
-      const dividerY = virbacY + virbacBoxH + 18;
+      // Subtle divider line below top-center header matching Live Frame Preview
+      const dividerY = headerTop + headerH + 14;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1666,7 +1646,7 @@
         ctx.fillRect(x + 2, y + photoH, cardW - 4, footerH - 2);
 
         ctx.fillStyle = '#fbbf24';
-        ctx.font = '900 20px Inter, sans-serif';
+        ctx.font = '900 20px "Noto Sans", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(slot.label, x + cardW / 2, y + photoH + 29);
       }
@@ -1687,11 +1667,11 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 54px Inter, sans-serif';
+      ctx.font = '900 54px "Noto Sans", sans-serif';
       ctx.fillText(farmer.name || 'Farmer Name', W / 2, nameAreaMid - 28, W - 120);
 
       ctx.fillStyle = '#fbbf24';
-      ctx.font = '800 40px Inter, sans-serif';
+      ctx.font = '800 40px "Noto Sans", sans-serif';
       ctx.fillText(farmer.farmName || 'Farm Name', W / 2, nameAreaMid + 28, W - 120);
       ctx.textBaseline = 'alphabetic';
     }
