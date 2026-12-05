@@ -17,12 +17,12 @@
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
             brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              600: '#059669',
-              700: '#047857',
-              800: '#065f46',
-              900: '#064e3b'
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c2d57'
             },
             gold: {
               400: '#fbbf24',
@@ -52,33 +52,47 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col overflow-x-hidden touch-manipulation">
+<body class="bg-sky-50/50 text-slate-800 min-h-screen flex flex-col overflow-x-hidden touch-manipulation">
 
-  <!-- Toast Notification (Positioned above mobile bottom nav) -->
+  <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-20 sm:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
   <!-- Top Header -->
-  <header class="bg-gradient-to-r from-brand-900 via-brand-800 to-emerald-900 text-white shadow-lg sticky top-0 z-30">
+  <header class="bg-gradient-to-r from-brand-900 via-brand-800 to-cyan-900 text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <!-- Tap 5 times for Admin-only Organization Sheet Setup -->
-        <button type="button" onclick="handleAdminSecretTap()" title="Trust, Quality & Legacy" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 font-extrabold text-sm sm:text-lg shadow-inner select-none cursor-default">
-          TQL
+        <!-- Virbac Logo + Tap 5 times for Admin-only Organization Sheet Setup -->
+        <button type="button" onclick="handleAdminSecretTap()" title="Virbac • Trust, Quality & Legacy" class="h-11 sm:h-12 shrink-0 p-[0.5mm] rounded-none bg-white hover:bg-sky-50 border border-white flex items-center justify-center shadow-sm select-none cursor-pointer transition">
+          <img
+            src="https://in.virbac.com/assets/virbac/build/images/virbac-logo.03fd5e40.svg"
+            alt="Virbac Logo"
+            class="h-8 sm:h-9 w-auto object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+          />
+          <span class="hidden text-brand-900 font-extrabold text-sm">Virbac</span>
         </button>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight truncate">
-            Trust, Quality &amp; Legacy
-          </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200 font-medium truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight truncate">
+              Trust, Quality &amp; Legacy
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-brand-900">
+              Brotone Vet
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-sky-200 font-medium truncate">
             BO Field Photo &amp; Farmer Collage Portal
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <span id="connection-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Demo Mode
+        </span>
         <!-- Logged-In BO Chip & Logout (Visible after Login) -->
         <div id="header-bo-controls" class="hidden items-center gap-2">
-          <span id="header-bo-chip" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-800/80 text-emerald-100 border border-emerald-500/40"></span>
+          <span id="header-bo-chip" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-brand-900/80 text-sky-100 border border-sky-400/40"></span>
           <button type="button" onclick="logoutBO()" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-2 min-h-[38px] rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 border border-rose-300/30 transition cursor-pointer">
             <span>🚪</span>
             <span>Logout</span>
@@ -89,12 +103,12 @@
 
     <!-- Desktop / Tablet Navigation Tabs (Visible on sm+ after BO Login) -->
     <div id="main-nav-tabs" class="hidden max-w-6xl mx-auto px-4 gap-2 border-t border-white/10 pt-2">
-      <button type="button" id="tab-btn-upload" onclick="switchTab('upload')" class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl bg-slate-50 text-brand-800 transition cursor-pointer">
+      <button type="button" id="tab-btn-upload" onclick="switchTab('upload')" class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl bg-sky-50/90 text-brand-900 transition cursor-pointer">
         📸 Upload Farmer Photo
       </button>
-      <button type="button" id="tab-btn-farmers" onclick="switchTab('farmers')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-emerald-100 hover:bg-white/10 transition cursor-pointer flex items-center gap-2">
+      <button type="button" id="tab-btn-farmers" onclick="switchTab('farmers')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-sky-100 hover:bg-white/10 transition cursor-pointer flex items-center gap-2">
         <span>🖼️ My HQ Collages</span>
-        <span id="nav-farmer-count" class="px-2 py-0.5 text-[11px] rounded-full bg-emerald-700 text-white font-bold">0</span>
+        <span id="nav-farmer-count" class="px-2 py-0.5 text-[11px] rounded-full bg-brand-700 text-white font-bold">0</span>
       </button>
     </div>
   </header>
@@ -105,10 +119,55 @@
     <!-- ==================== AUTH SCREEN: BO LOGIN & REGISTRATION ==================== -->
     <section id="auth-screen" class="max-w-2xl mx-auto space-y-5">
 
+      <!-- Virbac & Brotone Vet Packshot Showcase Card -->
+      <div class="bg-gradient-to-r from-brand-900 via-brand-800 to-cyan-900 rounded-2xl shadow-md border border-sky-300/30 p-4 sm:p-5 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-2 text-center sm:text-left min-w-0">
+          <div class="inline-flex items-center bg-white rounded-none border border-white p-[0.5mm] shadow-sm">
+            <img
+              src="https://in.virbac.com/assets/virbac/build/images/virbac-logo.03fd5e40.svg"
+              alt="Virbac Logo"
+              class="h-8 w-auto object-contain"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+            />
+            <span class="hidden text-brand-900 font-extrabold text-xs">Virbac</span>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold mt-0.5">Trust, Quality &amp; Legacy Portal</h2>
+            <p class="text-xs text-sky-200">Field photo collection &amp; instant farmer collage generation.</p>
+          </div>
+        </div>
+
+        <!-- Brotone Vet Logo + Packshot Visual -->
+        <div class="shrink-0 flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-amber-300/40 rounded-2xl p-3">
+          <div id="login-packshot-slot" class="w-20 h-24 rounded-xl bg-white p-1.5 shadow flex items-center justify-center overflow-hidden">
+            <img
+              id="brotone-pack-img"
+              src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgijyfpxjYl7vcENU5k-r_24ZDuL8-TEfkZwhRF_H2hOr1Sr0TXzExa_MbnCy0Bx3-fYImy9wgzzWi_o9jXjY0kqg2_RC58AbFGm9zhoFu2fc7B29F9EKTLCqfBt96URIOS09hBUPL1kf_g0_GdPWRIPXOSED0jl4Z7wzRobhhCxi6ze0nJ1a6WY5sGyaw/s320/1796495127904-a0be95e6-bbac-4505-8572-d538b5a1b243_1.jpg"
+              alt="Brotone Vet Packshot"
+              class="w-full h-full object-contain"
+              onerror="this.style.display='none'; document.getElementById('brotone-pack-canvas').classList.remove('hidden'); renderLoginPackshot();"
+            />
+            <canvas id="brotone-pack-canvas" width="240" height="300" class="hidden w-full h-full object-contain"></canvas>
+          </div>
+          <div class="text-left space-y-1">
+            <div class="p-[3px] rounded-none bg-white border border-white inline-block shadow-sm">
+              <img
+                src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj6QZOJyZjT52_f2xXKqoimIYVEdGY5jOeKj14cbRoIf9xHeqkPYPGH-_kcDJdqVoInMqY1Ks-kqhusLal2rlfXCS6zhtIp8SZ1grpSHbaNkNkqqjGZwFFqx9EFAY9f2dqO9xp09pwg3NzjIgwLHQEkmgfqtPaJlZffEwafLap0P1_8IjsAMPTp7T38akc/s320/1796495127904-a0be95e6-bbac-4505-8572-d538b5a1b243_1%20-%202.jpg"
+                alt="Brotone Vet"
+                class="h-7 w-auto object-contain"
+                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+              />
+              <span class="hidden px-1.5 py-0.5 bg-amber-400 text-brand-900 font-black text-xs">BROTONE VET</span>
+            </div>
+            <p class="text-[11px] text-sky-100 leading-snug">Trusted Veterinary<br/>Nutritional Support</p>
+          </div>
+        </div>
+      </div>
+
       <!-- Auth Card -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-sky-100 overflow-hidden">
         <!-- Auth Mode Switcher -->
-        <div class="grid grid-cols-2 bg-slate-100 p-1.5 border-b border-slate-200">
+        <div class="grid grid-cols-2 p-1.5 bg-slate-100 border-b border-slate-200">
           <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-sm font-extrabold bg-white text-brand-800 shadow-sm transition cursor-pointer">
             🔐 BO Login
           </button>
@@ -117,11 +176,11 @@
           </button>
         </div>
 
-        <!-- LOGIN PANEL -->
-        <div id="auth-panel-login" class="p-4 sm:p-6 space-y-5">
+        <!-- Panel 1: Returning BO Login -->
+        <div id="auth-panel-login" class="p-4 sm:p-6 space-y-4">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Welcome Back, Business Officer</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Sign in with your <strong>BO Emp ID</strong> and <strong>4-digit PIN</strong> to view and upload photos for your HQ.</p>
+            <h3 class="text-base font-extrabold text-slate-900">Sign In to Your HQ Workspace</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Enter your BO Employee ID and 4-digit PIN to view and upload only for your HQ.</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -131,31 +190,29 @@
             </div>
             <div>
               <label for="login-pin" class="block text-xs font-bold text-slate-700 mb-1.5">4-Digit PIN <span class="text-rose-500">*</span></label>
-              <input id="login-pin" type="password" maxlength="4" inputmode="numeric" placeholder="••••" onkeydown="if(event.key==='Enter') handleBOLogin()" class="w-full min-h-[46px] rounded-xl border border-slate-300 px-3.5 py-2.5 text-base sm:text-sm font-semibold tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              <input id="login-pin" type="password" maxlength="4" inputmode="numeric" placeholder="••••" onkeydown="if(event.key==='Enter') handleBOLogin()" class="w-full min-h-[46px] rounded-xl border border-slate-300 px-3.5 py-2.5 text-base sm:text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-600" />
             </div>
           </div>
 
-          <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-1">
-            <p class="text-xs text-slate-500 text-center sm:text-left">
-              New to the campaign?
-              <button type="button" onclick="switchAuthTab('register')" class="font-bold text-brand-700 hover:underline cursor-pointer">Register your HQ profile</button>
-            </p>
-            <button type="button" onclick="handleBOLogin()" class="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-brand-700/20 transition cursor-pointer">
-              Login to My HQ →
+          <button type="button" onclick="handleBOLogin()" class="w-full min-h-[48px] py-3 px-6 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-brand-700/20 transition cursor-pointer">
+            Login to HQ Portal →
+          </button>
+
+          <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <span class="text-slate-500">New Business Officer?</span>
+            <button type="button" onclick="switchAuthTab('register')" class="font-bold text-brand-700 hover:text-brand-800 underline text-left sm:text-right cursor-pointer">
+              Complete One-Time Registration &amp; Set PIN →
             </button>
           </div>
         </div>
 
-        <!-- REGISTRATION PANEL (Hierarchy-Wise Only) -->
+        <!-- Panel 2: One-Time BO Registration & Hierarchy Setup -->
         <div id="auth-panel-register" class="hidden p-4 sm:p-6 space-y-5">
-          <div class="flex items-start justify-between gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">BO One-Time Registration</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Select your hierarchy (<span class="font-semibold text-slate-700">BU → Region → BO Name</span>) to save your profile. Next time, just login with your Emp ID &amp; PIN.</p>
+              <h3 class="text-base font-extrabold text-slate-900">One-Time BO Profile &amp; Territory Setup</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Enter your full name manually, select your territory, and create your 4-digit login PIN.</p>
             </div>
-            <span id="bo-autofill-badge" class="hidden shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
-              ✓ Auto-Filled
-            </span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -175,18 +232,10 @@
               </select>
             </div>
 
-            <!-- BO Name -->
+            <!-- BO Name (Manual Entry) -->
             <div class="sm:col-span-2">
-              <label for="select-bo-name" class="block text-xs font-bold text-slate-700 mb-1.5">BO Name <span class="text-rose-500">*</span></label>
-              <select id="select-bo-name" onchange="onBONameChange()" disabled class="w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm font-medium disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600">
-                <option value="">Select BO Name</option>
-              </select>
-            </div>
-
-            <!-- Custom BO Name -->
-            <div id="bo-name-custom-wrap" class="sm:col-span-2 hidden">
-              <label for="bo-name-custom" class="block text-xs font-bold text-slate-700 mb-1.5">Enter New BO Full Name <span class="text-rose-500">*</span></label>
-              <input id="bo-name-custom" type="text" placeholder="e.g., Amit Sharma" class="w-full min-h-[46px] rounded-xl border border-brand-400 bg-brand-50/30 px-3.5 py-2.5 text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              <label for="bo-name-input" class="block text-xs font-bold text-slate-700 mb-1.5">BO Full Name <span class="text-rose-500">*</span></label>
+              <input id="bo-name-input" type="text" placeholder="Enter your full name (e.g., Ramesh Kulkarni)" class="w-full min-h-[46px] rounded-xl border border-slate-300 px-3.5 py-2.5 text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-600" />
             </div>
 
             <!-- BO Emp ID -->
@@ -295,13 +344,19 @@
               </label>
               <input id="farmer-name" type="text" placeholder="e.g., Suresh Deshmukh" oninput="updateLiveMiniPreview()" class="w-full min-h-[46px] rounded-xl border border-slate-300 px-3.5 py-2.5 text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-600" />
             </div>
+
+            <div class="sm:col-span-2">
+              <label for="farm-name" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Farm Name <span class="text-rose-500">*</span>
+              </label>
+              <input id="farm-name" type="text" placeholder="e.g., Deshmukh Poultry & Dairy Farm" oninput="updateLiveMiniPreview()" class="w-full min-h-[46px] rounded-xl border border-slate-300 px-3.5 py-2.5 text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
           </div>
 
-          <!-- Campaign Pillar Selector (No 1, 2, 3 Numbers) -->
+          <!-- Campaign Pillar Selector -->
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-2">Select Campaign Pillar <span class="text-rose-500">*</span></label>
             <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
-              <!-- Trust -->
               <label id="card-trust" onclick="selectMonthRadio('trust')" class="relative cursor-pointer rounded-xl border-2 border-brand-600 bg-brand-50/60 py-3.5 px-2 text-center transition select-none">
                 <input type="radio" name="campaign-month" value="trust" checked class="sr-only" />
                 <span id="status-pill-trust" class="hidden absolute -top-2 right-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-600 text-white shadow">✓ Done</span>
@@ -309,7 +364,6 @@
                 <div class="text-xs sm:text-sm font-extrabold text-slate-900">Trust</div>
               </label>
 
-              <!-- Quality -->
               <label id="card-quality" onclick="selectMonthRadio('quality')" class="relative cursor-pointer rounded-xl border-2 border-slate-200 hover:border-slate-300 py-3.5 px-2 text-center transition select-none">
                 <input type="radio" name="campaign-month" value="quality" class="sr-only" />
                 <span id="status-pill-quality" class="hidden absolute -top-2 right-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-600 text-white shadow">✓ Done</span>
@@ -317,7 +371,6 @@
                 <div class="text-xs sm:text-sm font-extrabold text-slate-900">Quality</div>
               </label>
 
-              <!-- Legacy -->
               <label id="card-legacy" onclick="selectMonthRadio('legacy')" class="relative cursor-pointer rounded-xl border-2 border-slate-200 hover:border-slate-300 py-3.5 px-2 text-center transition select-none">
                 <input type="radio" name="campaign-month" value="legacy" class="sr-only" />
                 <span id="status-pill-legacy" class="hidden absolute -top-2 right-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-600 text-white shadow">✓ Done</span>
@@ -327,19 +380,16 @@
             </div>
           </div>
 
-          <!-- Photo Upload Box (Dedicated Camera + Gallery for Phones) -->
+          <!-- Photo Upload Box -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label class="block text-xs font-bold text-slate-700">Customer / Farmer Photo <span class="text-rose-500">*</span></label>
             </div>
 
             <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center hover:border-brand-500 transition">
-              <!-- Camera input (direct rear camera on mobile) -->
               <input id="photo-camera-input" type="file" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" class="hidden" />
-              <!-- Gallery input (file picker without forcing camera) -->
               <input id="photo-input" type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
 
-              <!-- Placeholder -->
               <div id="upload-placeholder" class="py-3 space-y-3">
                 <div class="w-12 h-12 rounded-full bg-brand-100 text-brand-700 mx-auto flex items-center justify-center text-2xl">📷</div>
                 <div>
@@ -358,7 +408,6 @@
                 </div>
               </div>
 
-              <!-- Preview -->
               <div id="upload-preview-wrap" class="hidden flex-col items-center gap-3">
                 <img id="upload-preview-img" src="" alt="Selected farmer photo" class="w-44 h-44 object-cover rounded-xl shadow-md border-2 border-white" />
                 <div class="flex flex-wrap items-center justify-center gap-2">
@@ -399,169 +448,157 @@
             </span>
           </div>
 
-          <!-- Branded Emerald & Gold Mini Frame -->
-          <div class="rounded-2xl bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 p-3.5 sm:p-4 border-2 border-amber-400/70 shadow-inner">
-            <div class="text-center border-b border-amber-300/30 pb-2">
-              <p class="text-[10px] font-bold tracking-widest text-amber-300 uppercase">Campaign Journey</p>
-              <p class="text-xs sm:text-sm font-extrabold text-white tracking-wide">TRUST • QUALITY • LEGACY</p>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 my-3.5">
-              <div class="space-y-1">
-                <div id="mini-slot-trust" class="aspect-square rounded-xl bg-emerald-950/70 border border-amber-300/30 overflow-hidden flex items-center justify-center">
-                  <span class="text-[10px] text-emerald-200/60 font-medium">Trust</span>
-                </div>
-                <p class="text-[10px] text-center font-bold text-amber-200 uppercase">Trust</p>
+          <div class="rounded-2xl bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 p-3.5 sm:p-4 border-2 border-amber-400/70 shadow-inner space-y-3">
+            <div class="flex items-center justify-between gap-2 border-b border-amber-300/30 pb-2">
+              <div class="bg-white border border-white rounded-none p-[0.5mm] flex items-center">
+                <img
+                  src="https://in.virbac.com/assets/virbac/build/images/virbac-logo.03fd5e40.svg"
+                  alt="Virbac"
+                  class="h-6 w-auto object-contain"
+                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                />
+                <span class="hidden text-brand-900 font-extrabold text-[10px]">Virbac</span>
               </div>
-              <div class="space-y-1">
-                <div id="mini-slot-quality" class="aspect-square rounded-xl bg-emerald-950/70 border border-amber-300/30 overflow-hidden flex items-center justify-center">
-                  <span class="text-[10px] text-emerald-200/60 font-medium">Quality</span>
-                </div>
-                <p class="text-[10px] text-center font-bold text-amber-200 uppercase">Quality</p>
-              </div>
-              <div class="space-y-1">
-                <div id="mini-slot-legacy" class="aspect-square rounded-xl bg-emerald-950/70 border border-amber-300/30 overflow-hidden flex items-center justify-center">
-                  <span class="text-[10px] text-emerald-200/60 font-medium">Legacy</span>
-                </div>
-                <p class="text-[10px] text-center font-bold text-amber-200 uppercase">Legacy</p>
+              <div class="p-[2.5px] rounded-none bg-white border border-white flex items-center">
+                <img
+                  src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj6QZOJyZjT52_f2xXKqoimIYVEdGY5jOeKj14cbRoIf9xHeqkPYPGH-_kcDJdqVoInMqY1Ks-kqhusLal2rlfXCS6zhtIp8SZ1grpSHbaNkNkqqjGZwFFqx9EFAY9f2dqO9xp09pwg3NzjIgwLHQEkmgfqtPaJlZffEwafLap0P1_8IjsAMPTp7T38akc/s320/1796495127904-a0be95e6-bbac-4505-8572-d538b5a1b243_1%20-%202.jpg"
+                  alt="Brotone Vet"
+                  class="h-5 w-auto object-contain"
+                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                />
+                <span class="hidden bg-amber-400 px-1 text-brand-900 text-[10px] font-black uppercase">Brotone Vet</span>
               </div>
             </div>
 
-            <!-- Farmer Footer -->
-            <div class="bg-white/10 rounded-xl p-2.5 text-center border border-white/10">
+            <div class="grid grid-cols-3 gap-2">
+              <div class="aspect-square rounded-lg bg-slate-800/80 border border-white/15 overflow-hidden relative flex items-center justify-center">
+                <img id="mini-img-trust" src="" alt="Trust" class="hidden w-full h-full object-cover" />
+                <span id="mini-empty-trust" class="text-[10px] font-bold text-sky-200 uppercase">Trust</span>
+              </div>
+              <div class="aspect-square rounded-lg bg-slate-800/80 border border-white/15 overflow-hidden relative flex items-center justify-center">
+                <img id="mini-img-quality" src="" alt="Quality" class="hidden w-full h-full object-cover" />
+                <span id="mini-empty-quality" class="text-[10px] font-bold text-sky-200 uppercase">Quality</span>
+              </div>
+              <div class="aspect-square rounded-lg bg-slate-800/80 border border-white/15 overflow-hidden relative flex items-center justify-center">
+                <img id="mini-img-legacy" src="" alt="Legacy" class="hidden w-full h-full object-cover" />
+                <span id="mini-empty-legacy" class="text-[10px] font-bold text-sky-200 uppercase">Legacy</span>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-white/15 text-center">
               <p id="mini-farmer-name" class="text-sm font-extrabold text-white truncate">Farmer Name</p>
-              <p id="mini-farmer-meta" class="text-[11px] text-emerald-200 truncate">HQ • Region • BU</p>
+              <p id="mini-farm-name" class="text-xs font-semibold text-amber-300 truncate">Farm Name</p>
             </div>
-          </div>
-
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 space-y-1">
-            <p class="font-bold text-slate-800">Automatic Collage &amp; Sheet Tracking:</p>
-            <p>• Photos are saved to your HQ records in Google Sheets &amp; Drive.</p>
-            <p>• Once <strong>Trust, Quality &amp; Legacy</strong> are all uploaded, the downloadable <strong>1200×1200 PNG collage</strong> is automatically created, opened for download, and saved to Google Drive &amp; Sheets.</p>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 2: MY HQ FARMER COLLAGES ==================== -->
-      <section id="tab-farmers" class="hidden space-y-4 sm:space-y-5">
-        <!-- KPI Row -->
-        <div class="grid grid-cols-3 gap-2 sm:gap-4">
+      <!-- ==================== TAB 2: MY HQ COLLAGES LIST ==================== -->
+      <section id="tab-farmers" class="hidden space-y-5">
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm">
-            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 leading-tight">My HQ Farmers</p>
-            <p id="stat-total" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</p>
+            <p class="text-[11px] sm:text-xs font-semibold text-slate-500">HQ Farmers</p>
+            <p id="stat-total" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
           </div>
           <div class="bg-white rounded-2xl border border-emerald-200 p-3 sm:p-4 shadow-sm">
-            <p class="text-[11px] sm:text-xs font-semibold text-emerald-700 leading-tight">Completed</p>
-            <p id="stat-completed" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+            <p class="text-[11px] sm:text-xs font-semibold text-emerald-700">Collages Ready</p>
+            <p id="stat-completed" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
           </div>
           <div class="bg-white rounded-2xl border border-amber-200 p-3 sm:p-4 shadow-sm">
-            <p class="text-[11px] sm:text-xs font-semibold text-amber-700 leading-tight">In Progress</p>
-            <p id="stat-progress" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">0</p>
+            <p class="text-[11px] sm:text-xs font-semibold text-amber-700">In Progress</p>
+            <p id="stat-progress" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
           </div>
         </div>
 
-        <!-- Search & Filter Bar -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row gap-2.5 sm:gap-3">
-          <input id="search-input" type="text" oninput="renderFarmerList()" placeholder="Search farmers in your HQ by name or mobile..." class="flex-1 min-h-[46px] rounded-xl border border-slate-300 px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
-          <select id="filter-status" onchange="renderFarmerList()" class="min-h-[46px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-600">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row gap-3">
+          <input id="search-input" type="text" oninput="renderFarmerList()" placeholder="Search by farmer name or 10-digit mobile..." class="flex-1 min-h-[44px] rounded-xl border border-slate-300 px-3.5 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+          <select id="filter-status" onchange="renderFarmerList()" class="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-base sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-600">
             <option value="all">All HQ Farmers</option>
-            <option value="completed">Completed Collages</option>
-            <option value="in-progress">In Progress</option>
+            <option value="completed">Collage Ready (3/3)</option>
+            <option value="in-progress">In Progress (&lt;3/3)</option>
           </select>
         </div>
 
-        <!-- Farmer Cards Grid -->
-        <div id="farmer-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"></div>
+        <div id="farmer-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
-
     </div>
   </main>
 
-  <!-- ==================== MOBILE BOTTOM NAVIGATION BAR (PHONES ONLY) ==================== -->
-  <nav id="mobile-bottom-nav" class="hidden sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] safe-bottom">
-    <div class="grid grid-cols-2 gap-2 px-3 pt-2">
+  <!-- Mobile Bottom Navigation Bar (Visible on small screens after BO Login) -->
+  <nav id="mobile-bottom-nav" class="hidden sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] safe-bottom">
+    <div class="grid grid-cols-2 gap-1.5 px-2.5 py-1.5">
       <button type="button" id="mob-tab-upload" onclick="switchTab('upload')" class="min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 bg-brand-50 text-brand-800 border border-brand-200 font-extrabold text-xs transition cursor-pointer">
-        <span class="text-lg leading-none">📸</span>
+        <span class="text-base leading-none">📸</span>
         <span>Upload Photo</span>
       </button>
       <button type="button" id="mob-tab-farmers" onclick="switchTab('farmers')" class="min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-50 border border-transparent font-bold text-xs transition cursor-pointer relative">
-        <div class="flex items-center gap-1">
-          <span class="text-lg leading-none">🖼️</span>
-          <span id="mob-farmer-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-brand-700 text-white font-extrabold leading-none">0</span>
-        </div>
+        <span class="text-base leading-none">🖼️</span>
         <span>My HQ Collages</span>
+        <span id="mob-farmer-count" class="absolute top-1.5 right-5 px-1.5 py-0.2 rounded-full bg-brand-700 text-white text-[10px] font-extrabold">0</span>
       </button>
     </div>
   </nav>
 
-  <!-- ==================== COLLAGE PREVIEW & DOWNLOAD MODAL ==================== -->
-  <div id="collage-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
-      <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-brand-900 text-white flex items-center justify-between shrink-0">
-        <div class="min-w-0 pr-2">
-          <h3 id="modal-farmer-title" class="text-sm sm:text-base font-extrabold truncate">Farmer Collage</h3>
-          <p id="modal-farmer-subtitle" class="text-[11px] sm:text-xs text-emerald-200 truncate">Trust • Quality • Legacy</p>
+  <!-- ==================== COLLAGE PREVIEW & EXPORT MODAL ==================== -->
+  <div id="collage-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-3.5 bg-brand-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="modal-farmer-title" class="text-sm sm:text-base font-extrabold">Farmer Collage</h3>
+          <p id="modal-farmer-subtitle" class="text-xs text-sky-200">Trust • Quality • Legacy</p>
         </div>
-        <button type="button" onclick="closeCollageModal()" class="w-9 h-9 shrink-0 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold cursor-pointer">✕</button>
+        <button type="button" onclick="closeCollageModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold cursor-pointer">✕</button>
       </div>
 
-      <div class="p-3 sm:p-5 bg-slate-100 flex justify-center overflow-y-auto">
-        <canvas id="collage-canvas" width="1200" height="1200" class="w-full max-w-[380px] sm:max-w-[420px] h-auto rounded-xl shadow-lg border border-slate-200 bg-brand-900"></canvas>
+      <div class="p-4 sm:p-5 bg-slate-100 flex items-center justify-center">
+        <canvas id="collage-canvas" class="w-full max-w-[460px] aspect-square rounded-xl shadow-lg bg-brand-900"></canvas>
       </div>
 
-      <div class="p-3.5 sm:p-5 bg-white border-t border-slate-200 flex flex-col sm:flex-row gap-2.5 shrink-0">
-        <button type="button" onclick="downloadCollagePNG()" class="flex-1 min-h-[48px] px-4 py-3 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer">
-          <span>⬇️ Download Collage (PNG)</span>
+      <div class="p-4 sm:px-5 bg-white border-t border-slate-200 flex flex-col sm:flex-row gap-2.5">
+        <button type="button" onclick="downloadCollagePng()" class="flex-1 min-h-[46px] py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-bold shadow flex items-center justify-center gap-2 cursor-pointer">
+          <span>⬇️</span>
+          <span>Download Collage (PNG)</span>
         </button>
-        <button type="button" onclick="shareOnWhatsApp()" class="flex-1 min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer">
-          <span>💬 Share on WhatsApp</span>
+        <button type="button" onclick="shareOnWhatsApp()" class="flex-1 min-h-[46px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow flex items-center justify-center gap-2 cursor-pointer">
+          <span>💬</span>
+          <span>Share on WhatsApp</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== ADMIN PIN MODAL (HIDDEN FROM BOs) ==================== -->
-  <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- ==================== ADMIN PIN MODAL ==================== -->
+  <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-extrabold">🔒 Admin Access Only</h3>
-          <p class="text-[11px] text-slate-300">Enter Admin PIN to configure Organization Sheet</p>
-        </div>
-        <button type="button" onclick="closeAdminPinModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold cursor-pointer">✕</button>
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Admin Sheet Setup</h3>
+        <button type="button" onclick="closeAdminPinModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold cursor-pointer">✕</button>
       </div>
       <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-600">Enter the Admin PIN to configure the backend Google Sheet endpoint and view <code class="bg-slate-100 px-1 rounded">Code.gs</code>.</p>
         <div>
-          <label for="admin-pin-input" class="block text-xs font-bold text-slate-700 mb-1.5">Admin PIN</label>
-          <input id="admin-pin-input" type="password" maxlength="6" inputmode="numeric" placeholder="Enter Admin PIN" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-600" />
-          <p class="text-[11px] text-slate-400 mt-1.5">Default PIN: <span class="font-mono font-bold text-slate-600">9999</span> (change <code class="text-slate-600">ADMIN_PIN</code> in code before deploying)</p>
+          <label for="admin-pin-input" class="block text-xs font-bold text-slate-700 mb-1">Admin PIN</label>
+          <input id="admin-pin-input" type="password" inputmode="numeric" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-600" />
         </div>
-        <button type="button" onclick="verifyAdminPin()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow transition cursor-pointer">
+        <button type="button" onclick="verifyAdminPin()" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold cursor-pointer">
           Unlock Admin Setup →
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== ADMIN ONLY: ORGANIZATION GOOGLE SHEET SETUP MODAL ==================== -->
-  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
+  <!-- ==================== GOOGLE SHEETS & APPS SCRIPT SETUP MODAL ==================== -->
+  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div>
-          <div class="flex items-center gap-2">
-            <h3 class="text-base font-extrabold">⚙️ Admin Only — Organization Sheet Setup</h3>
-            <span id="connection-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-              Demo Mode
-            </span>
-          </div>
+          <h3 class="text-base font-extrabold">Admin Backend Setup: Google Sheets + Drive + Code.gs</h3>
           <p class="text-xs text-slate-300 mt-0.5">Hidden from BOs • Only Admin &amp; Regional Managers access the Organization Google Sheet</p>
         </div>
         <button type="button" onclick="closeSetupModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold cursor-pointer">✕</button>
       </div>
 
       <div class="p-5 space-y-5 overflow-y-auto text-sm">
-        <!-- Step A: Paste Apps Script URL -->
         <div class="rounded-xl bg-brand-50 border border-emerald-200 p-4 space-y-2.5">
           <label for="apps-script-url-input" class="block text-xs font-extrabold uppercase tracking-wider text-brand-800">
             Apps Script Web App Endpoint URL (/exec)
@@ -577,7 +614,6 @@
           </p>
         </div>
 
-        <!-- Step B: Organization Sheet Setup Guide -->
         <div class="space-y-2 text-xs text-slate-700">
           <p class="font-extrabold text-slate-900 text-sm">Organization Google Sheet Setup (Admin &amp; Regional Managers Only):</p>
           <ol class="list-decimal list-inside space-y-1.5">
@@ -588,7 +624,6 @@
           </ol>
         </div>
 
-        <!-- Step C: Code.gs -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-slate-900">Backend Script: Code.gs</span>
@@ -609,23 +644,14 @@
     // =========================================================================
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzjSo8h2BnwlhUHoldgz25Z1v8tW7g3odAtvJXzvLJOT7ZWwkrU_92ATpZfw4BZG8DV/exec'
     const ADMIN_PIN = '9999';   // Change this before deploying to GitHub/Netlify
+    const VIRBAC_LOGO_URL = 'https://in.virbac.com/assets/virbac/build/images/virbac-logo.03fd5e40.svg';
+    const BROTONE_LOGO_URL = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj6QZOJyZjT52_f2xXKqoimIYVEdGY5jOeKj14cbRoIf9xHeqkPYPGH-_kcDJdqVoInMqY1Ks-kqhusLal2rlfXCS6zhtIp8SZ1grpSHbaNkNkqqjGZwFFqx9EFAY9f2dqO9xp09pwg3NzjIgwLHQEkmgfqtPaJlZffEwafLap0P1_8IjsAMPTp7T38akc/s320/1796495127904-a0be95e6-bbac-4505-8572-d538b5a1b243_1%20-%202.jpg';
+    const BROTONE_PACKSHOT_URL = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgijyfpxjYl7vcENU5k-r_24ZDuL8-TEfkZwhRF_H2hOr1Sr0TXzExa_MbnCy0Bx3-fYImy9wgzzWi_o9jXjY0kqg2_RC58AbFGm9zhoFu2fc7B29F9EKTLCqfBt96URIOS09hBUPL1kf_g0_GdPWRIPXOSED0jl4Z7wzRobhhCxi6ze0nJ1a6WY5sGyaw/s320/1796495127904-a0be95e6-bbac-4505-8572-d538b5a1b243_1.jpg';
 
     // =========================================================================
-    // 2. SAMPLE HIERARCHY DATA (REPLACED AUTOMATICALLY BY YOUR GOOGLE SHEET)
+    // 2. HIERARCHY DATA (FROM HierarchyMapping TAB — COLS A TO I)
     // =========================================================================
-    let HIERARCHY_ROWS = [
-      { bu: 'BU I', region: 'CHD', cfa: 'AJM', abmHq: '', boName: 'RAJAN KUMAR', boEmail: 'rajan.samyal@gmail.com', boEmpId: '301995', boHq: 'JAMMU', hqType: '' },
-      { bu: 'BU I', region: 'CHD', cfa: 'AZI', abmHq: '', boName: 'Karamjit Singh', boEmail: 'karamjitsaini81@gmail.com', boEmpId: '301101', boHq: 'Bathinda VTM', hqType: '' },
-      { bu: 'BU I', region: 'MP', cfa: 'AIN', abmHq: '', boName: 'GOPAL DANGI', boEmail: 'gopaldangi57371263@gmail.com', boEmpId: '3634411', boHq: 'BHOPAL VPA', hqType: '' },
-      { bu: 'BU II', region: 'CMAH', cfa: 'APU', abmHq: 'MAH-Central', boName: 'Gaurav Bapu Khairnar', boEmail: 'gauravkhairnar704@gmail.com', boEmpId: '302598', boHq: 'Pune I', hqType: 'Exclusive' },
-      { bu: 'BU II', region: 'CMAH', cfa: 'ANA', abmHq: 'Chh Sambhajinagar', boName: 'Gaurav Bhaskarrao Harne', boEmail: 'gauravharne55555@gmail.com', boEmpId: '302220', boHq: 'Jalgaon VTH', hqType: 'Mixed' },
-      { bu: 'BU II', region: 'CMAH', cfa: 'APU', abmHq: 'MAH-Central', boName: 'Rahul Bapusaheb Dound', boEmail: 'rahul.bdound@gmail.com', boEmpId: '302815', boHq: 'Pune VPS III (Saswad)', hqType: '' },
-      { bu: 'BU II', region: 'CMAH', cfa: 'ANA', abmHq: 'Nashik VPS', boName: 'Rahul Jadhav', boEmail: 'rahulajadhav333@gmail.com', boEmpId: '3906366', boHq: 'Nashik VPS', hqType: '' },
-      { bu: 'BU II', region: 'GUJARAT', cfa: 'AAH', abmHq: '', boName: 'Mukesh Dube', boEmail: 'mukeshdube43@gmail.com', boEmpId: '4098688', boHq: 'Chikhli VPS', hqType: 'Exclusive' },
-      { bu: 'BU III', region: 'UPE', cfa: 'AUN', abmHq: 'Varanasi III', boName: 'Amit Kumar Verma', boEmail: 'amit.verma@gmail.com', boEmpId: '302901', boHq: 'Varanasi', hqType: 'Mixed' },
-      { bu: 'BU IV', region: 'JRK', cfa: 'ARN', abmHq: '', boName: 'Roshan Kumar', boEmail: 'roshanmerial@gmail.com', boEmpId: '301481', boHq: 'Ranchi - III', hqType: 'Exclusive' },
-      { bu: 'BU V', region: 'TN - W', cfa: 'ACO', abmHq: 'NAMAKKAL', boName: 'Sooryaprakash Manikandan', boEmail: 'suryaprakashmanikandan07@gmail.com', boEmpId: '302447', boHq: 'Coimbatore VPS I', hqType: 'Exclusive' }
-    ];
+    let HIERARCHY_ROWS = [];
 
     let BU_REGIONS = {
       'BU I': ['CHD', 'MP', 'PUN', 'RAJ N', 'RAJ S'],
@@ -635,11 +661,11 @@
       'BU V': ['AP W', 'KAR', 'KL', 'TN - N', 'TN - W']
     };
 
-    // Exact Region -> CFA Mapping (normalized keys support both HierarchyMapping & short codes)
-    const REGION_CFA_MAP = {
+    const REGION_CFAS = {
       'APW': ['AHY', 'AVI'],
-      'BN': ['APT'],
-      'BS': ['ANE', 'APT'],
+      'AP W': ['AHY', 'AVI'],
+      'B N': ['APT'],
+      'B S': ['ANE', 'APT'],
       'CHD': ['AJM', 'AZI'],
       'DL': ['AGH', 'AJL'],
       'DELHI': ['AGH', 'AJL'],
@@ -655,243 +681,137 @@
       'MUM': ['APL'],
       'NE': ['AGW', 'AKA'],
       'PUN': ['AZI'],
-      'RAJN': ['AJA'],
-      'RAJS': ['AJA'],
-      'TNN': ['ACO', 'AHY', 'AVI'],
-      'TNW': ['ACO'],
+      'RAJ N': ['AJA'],
+      'RAJ S': ['AJA'],
+      'TN - N': ['ACO', 'AHY', 'AVI'],
+      'TN - W': ['ACO'],
+      'UP - C': ['AGH', 'AUC', 'AUN'],
       'UPC': ['AGH', 'AUC', 'AUN'],
+      'UP - E': ['AUN'],
       'UPE': ['AUN'],
+      'UP - N': ['AUN'],
       'UPN': ['AUN'],
+      'UP - W': ['AGH', 'AUC'],
       'UPW': ['AGH', 'AUC'],
       'WB': ['AKC']
     };
 
-    function getCFAsForRegion(region) {
-      if (!region) return [];
-      const key = String(region).toUpperCase().replace(/[^A-Z0-9]/g, '');
-      return REGION_CFA_MAP[key] || [];
-    }
-
-    function populateCFADropdown(region, preselectVal = '') {
-      const cfaEl = document.getElementById('cfa-input');
-      if (!cfaEl) return;
-      const cfas = getCFAsForRegion(region);
-
-      if (!region || cfas.length === 0) {
-        populateSelect('cfa-input', [], region ? 'No CFA mapped' : 'Select Region first');
-        cfaEl.disabled = true;
-        return;
-      }
-
-      populateSelect('cfa-input', cfas, 'Select CFA');
-      cfaEl.disabled = false;
-
-      if (preselectVal && cfas.includes(preselectVal)) {
-        cfaEl.value = preselectVal;
-      } else if (cfas.length === 1) {
-        // Auto-select when the region has only one CFA
-        cfaEl.value = cfas[0];
-      }
-    }
-
     // =========================================================================
-    // 3. APPLICATION STATE & LOCAL STORAGE HELPERS
+    // 3. STATE MANAGEMENT & DEMO SEED DATA
     // =========================================================================
+    let currentBO = null;
     let registeredBOs = [];
     let farmersDB = [];
-    let currentBO = null;
-    let selectedPhotoDataUrl = null;
+    let selectedPhotoBase64 = null;
     let activeModalFarmer = null;
     let adminTapCount = 0;
     let adminTapTimer = null;
 
     function getActiveApiUrl() {
-      return (APPS_SCRIPT_URL && APPS_SCRIPT_URL.trim()) || (localStorage.getItem('tql_apps_script_url') || '').trim();
+      return (APPS_SCRIPT_URL || localStorage.getItem('tql_apps_script_url') || '').trim();
     }
 
-    function persistLocalState() {
-      try {
-        localStorage.setItem('tql_registered_bos', JSON.stringify(registeredBOs));
-        if (currentBO) {
-          localStorage.setItem('tql_logged_in_bo', JSON.stringify(currentBO));
-        }
-      } catch (e) {
-        console.warn('LocalStorage save warning:', e);
-      }
-    }
-
-    // =========================================================================
-    // 4. SAMPLE FIELD PHOTO GENERATOR & DEMO SEED DATA
-    // =========================================================================
-    function createSampleFieldPhoto(pillar, label) {
+    function createSamplePhoto(label, bgHex, accentHex) {
       const c = document.createElement('canvas');
-      c.width = 600;
-      c.height = 600;
-      const ctx = c.getContext('2d');
-
-      const palettes = {
-        trust: ['#065f46', '#10b981', '🤝'],
-        quality: ['#92400e', '#f59e0b', '⭐'],
-        legacy: ['#1e3a8a', '#3b82f6', '🏆']
-      };
-      const [c1, c2, emoji] = palettes[pillar] || palettes.trust;
-
-      const grad = ctx.createLinearGradient(0, 0, 600, 600);
-      grad.addColorStop(0, c1);
-      grad.addColorStop(1, c2);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 600, 600);
-
-      // Decorative field horizon
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.beginPath();
-      ctx.arc(300, 230, 140, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.textAlign = 'center';
-      ctx.font = '110px sans-serif';
-      ctx.fillText(emoji, 300, 270);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 44px Inter, sans-serif';
-      ctx.fillText(label.toUpperCase(), 300, 445);
-
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.font = '600 22px Inter, sans-serif';
-      ctx.fillText('Sample Field Visit Photo', 300, 490);
-
+      c.width = 480;
+      c.height = 480;
+      const g = c.getContext('2d');
+      g.fillStyle = bgHex;
+      g.fillRect(0, 0, 480, 480);
+      g.fillStyle = accentHex;
+      g.beginPath();
+      g.arc(240, 185, 72, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.ellipse(240, 345, 115, 75, 0, Math.PI, 0, false);
+      g.fill();
+      g.fillStyle = 'rgba(15,23,42,0.72)';
+      g.fillRect(0, 412, 480, 68);
+      g.fillStyle = '#ffffff';
+      g.font = 'bold 26px Inter, sans-serif';
+      g.textAlign = 'center';
+      g.fillText(`${label} VISIT`, 240, 455);
       return c.toDataURL('image/jpeg', 0.85);
     }
 
     function seedDemoData() {
-      const savedBOs = localStorage.getItem('tql_registered_bos');
-      if (savedBOs) {
-        try { registeredBOs = JSON.parse(savedBOs); } catch (e) { registeredBOs = []; }
-      }
-
-      // Skip demo data when connected to your live Google Sheet
-      if (getActiveApiUrl()) {
-        farmersDB = [];
-        return;
-      }
-
-      if (!Array.isArray(registeredBOs) || registeredBOs.length === 0) {
+      try {
+        const savedBOs = JSON.parse(localStorage.getItem('tql_registered_bos') || '[]');
+        if (Array.isArray(savedBOs) && savedBOs.length > 0) {
+          registeredBOs = savedBOs;
+        }
+      } catch (e) {
         registeredBOs = [];
       }
-      farmersDB = [];
-    }
 
-    // =========================================================================
-    // 5. HIERARCHY CASCADING DROPDOWNS & AUTO-FILL (BO REGISTRATION)
-    // =========================================================================
-    function populateSelect(id, options, placeholder) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.innerHTML = `<option value="">${placeholder}</option>`;
-      options.forEach(opt => {
-        const o = document.createElement('option');
-        o.value = opt;
-        o.textContent = opt;
-        el.appendChild(o);
-      });
-    }
-
-    function initBUDropdown() {
-      const bus = Object.keys(BU_REGIONS).sort();
-      populateSelect('select-bu', bus, 'Select BU Unit');
-    }
-
-    function onBUChange() {
-      const bu = document.getElementById('select-bu').value;
-      const regEl = document.getElementById('select-region');
-      const boEl = document.getElementById('select-bo-name');
-
-      populateSelect('select-bo-name', [], 'Select BO Name');
-      boEl.disabled = true;
-      populateCFADropdown('');
-      document.getElementById('bo-name-custom-wrap').classList.add('hidden');
-      document.getElementById('bo-autofill-badge').classList.add('hidden');
-
-      if (!bu) {
-        populateSelect('select-region', [], 'Select Region');
-        regEl.disabled = true;
-        return;
+      if (registeredBOs.length === 0) {
+        registeredBOs = [
+          {
+            boEmpId: '302598',
+            pin: '1234',
+            boName: 'Ramesh Kulkarni',
+            boEmail: 'ramesh.kulkarni@gmail.com',
+            bu: 'BU I',
+            region: 'WMAH',
+            boHq: 'Pune I',
+            abmHq: 'MAH-Central',
+            cfa: 'APU',
+            hqType: 'Exclusive'
+          }
+        ];
+        localStorage.setItem('tql_registered_bos', JSON.stringify(registeredBOs));
       }
 
-      const regions = BU_REGIONS[bu] || [];
-      populateSelect('select-region', regions, 'Select Region');
-      regEl.disabled = false;
-    }
-
-    function onRegionChange() {
-      const bu = document.getElementById('select-bu').value;
-      const region = document.getElementById('select-region').value;
-      const boEl = document.getElementById('select-bo-name');
-
-      document.getElementById('bo-name-custom-wrap').classList.add('hidden');
-      document.getElementById('bo-autofill-badge').classList.add('hidden');
-
-      populateCFADropdown(region);
-
-      if (!region) {
-        populateSelect('select-bo-name', [], 'Select BO Name');
-        boEl.disabled = true;
-        return;
-      }
-
-      const bos = HIERARCHY_ROWS
-        .filter(r => r.bu === bu && r.region === region && r.boName)
-        .map(r => r.boName)
-        .sort();
-      const uniqueBos = [...new Set(bos)];
-      uniqueBos.push('__OTHER__');
-
-      boEl.innerHTML = '<option value="">Select BO Name</option>';
-      uniqueBos.forEach(name => {
-        const o = document.createElement('option');
-        o.value = name;
-        o.textContent = name === '__OTHER__' ? '+ Other / New BO (Enter Manually)' : name;
-        boEl.appendChild(o);
-      });
-      boEl.disabled = false;
-    }
-
-    function onBONameChange() {
-      const bu = document.getElementById('select-bu').value;
-      const region = document.getElementById('select-region').value;
-      const boName = document.getElementById('select-bo-name').value;
-      const customWrap = document.getElementById('bo-name-custom-wrap');
-      const badge = document.getElementById('bo-autofill-badge');
-
-      if (boName === '__OTHER__') {
-        customWrap.classList.remove('hidden');
-        badge.classList.add('hidden');
-        document.getElementById('bo-emp-id').value = '';
-        document.getElementById('bo-email').value = '';
-        document.getElementById('bo-hq-name').value = '';
-        document.getElementById('abm-hq-name').value = '';
-        populateCFADropdown(region);
-        document.getElementById('select-hq-type').value = '';
-        return;
-      }
-
-      customWrap.classList.add('hidden');
-      const match = HIERARCHY_ROWS.find(r => r.bu === bu && r.region === region && r.boName === boName);
-      if (match) {
-        document.getElementById('bo-emp-id').value = match.boEmpId || '';
-        document.getElementById('bo-email').value = match.boEmail || '';
-        document.getElementById('bo-hq-name').value = match.boHq || '';
-        document.getElementById('abm-hq-name').value = match.abmHq || '';
-        populateCFADropdown(region, match.cfa || '');
-        document.getElementById('select-hq-type').value = match.hqType || '';
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
+      if (farmersDB.length === 0) {
+        farmersDB = [
+          {
+            mobile: '9822334455',
+            name: 'Suresh Deshmukh',
+            farmName: 'Deshmukh Broiler Farm',
+            bu: 'BU I',
+            region: 'WMAH',
+            boHq: 'Pune I',
+            boName: 'Ramesh Kulkarni',
+            boEmpId: '302598',
+            boEmail: 'ramesh.kulkarni@gmail.com',
+            abmHq: 'MAH-Central',
+            cfa: 'APU',
+            hqType: 'Exclusive',
+            photos: {
+              trust: createSamplePhoto('TRUST', '#0284c7', '#bae6fd'),
+              quality: createSamplePhoto('QUALITY', '#0d9488', '#99f6e4'),
+              legacy: createSamplePhoto('LEGACY', '#d97706', '#fde68a')
+            },
+            collageDriveUrl: '',
+            collageDownloadUrl: ''
+          },
+          {
+            mobile: '9822445566',
+            name: 'Mahesh Jadhav',
+            farmName: 'Jadhav Layer & Poultry',
+            bu: 'BU I',
+            region: 'WMAH',
+            boHq: 'Pune I',
+            boName: 'Ramesh Kulkarni',
+            boEmpId: '302598',
+            boEmail: 'ramesh.kulkarni@gmail.com',
+            abmHq: 'MAH-Central',
+            cfa: 'APU',
+            hqType: 'Exclusive',
+            photos: {
+              trust: createSamplePhoto('TRUST', '#0284c7', '#bae6fd'),
+              quality: null,
+              legacy: null
+            },
+            collageDriveUrl: '',
+            collageDownloadUrl: ''
+          }
+        ];
       }
     }
 
     // =========================================================================
-    // 6. AUTHENTICATION: LOGIN, ONE-TIME REGISTRATION, LOGOUT & PROFILE EDIT
+    // 4. BO AUTHENTICATION, REGISTRATION & HQ SCOPING
     // =========================================================================
     function switchAuthTab(mode) {
       const loginTab = document.getElementById('auth-tab-login');
@@ -900,59 +820,185 @@
       const regPanel = document.getElementById('auth-panel-register');
 
       if (mode === 'login') {
-        loginPanel.classList.remove('hidden');
-        regPanel.classList.add('hidden');
         loginTab.className = 'py-2.5 rounded-xl text-sm font-extrabold bg-white text-brand-800 shadow-sm transition cursor-pointer';
         regTab.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer';
+        loginPanel.classList.remove('hidden');
+        regPanel.classList.add('hidden');
       } else {
-        loginPanel.classList.add('hidden');
-        regPanel.classList.remove('hidden');
         regTab.className = 'py-2.5 rounded-xl text-sm font-extrabold bg-white text-brand-800 shadow-sm transition cursor-pointer';
         loginTab.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer';
+        regPanel.classList.remove('hidden');
+        loginPanel.classList.add('hidden');
       }
-    }
-
-    function quickLoginBO(empId) {
-      const bo = registeredBOs.find(b => String(b.boEmpId).trim() === String(empId).trim());
-      if (!bo) {
-        showToast('Demo BO not found.', '⚠️');
-        return;
-      }
-      enterBOWorkspace(bo);
-      showToast(`Logged in as ${bo.boName} (${bo.boHq} HQ)`, '✅');
     }
 
     function handleBOLogin() {
-      const empId = document.getElementById('login-emp-id').value.trim();
-      const pin = document.getElementById('login-pin').value.trim();
+      const empId = (document.getElementById('login-emp-id').value || '').trim();
+      const pin = (document.getElementById('login-pin').value || '').trim();
 
-      if (!empId || !pin) {
-        showToast('Please enter both BO Emp ID and 4-digit PIN.', '⚠️');
+      if (!empId) {
+        showToast('Please enter your BO Emp ID.', '⚠️');
+        document.getElementById('login-emp-id').focus();
+        return;
+      }
+      if (!/^\d{4}$/.test(pin)) {
+        showToast('Please enter your 4-digit PIN.', '⚠️');
+        document.getElementById('login-pin').focus();
         return;
       }
 
-      const found = registeredBOs.find(b => String(b.boEmpId).trim().toLowerCase() === empId.toLowerCase());
+      const found = registeredBOs.find(
+        b => String(b.boEmpId || '').trim().toLowerCase() === empId.toLowerCase() && String(b.pin || '').trim() === pin
+      );
+
       if (!found) {
-        showToast('BO Emp ID not registered yet. Please complete First-Time Registration.', '📝');
-        switchAuthTab('register');
-        return;
-      }
-      if (String(found.pin).trim() !== pin) {
-        showToast('Incorrect 4-digit PIN. Please try again.', '🔒');
+        showToast('Invalid BO Emp ID or PIN. Use First-Time Registration if new.', '🔒');
         return;
       }
 
       enterBOWorkspace(found);
-      showToast(`Welcome back, ${found.boName}! Showing ${found.boHq} HQ.`, '👋');
+      showToast(`Welcome, ${found.boName} (${found.boHq})`, '✅');
+    }
+
+    function enterBOWorkspace(boObj) {
+      currentBO = { ...boObj };
+      localStorage.setItem('tql_logged_in_bo', JSON.stringify(currentBO));
+
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-workspace').classList.remove('hidden');
+      document.getElementById('main-nav-tabs').classList.remove('hidden');
+      document.getElementById('main-nav-tabs').classList.add('flex');
+      document.getElementById('mobile-bottom-nav').classList.remove('hidden');
+      document.getElementById('header-bo-controls').classList.remove('hidden');
+      document.getElementById('header-bo-controls').classList.add('flex');
+
+      document.getElementById('header-bo-chip').textContent = `${currentBO.boName} • ${currentBO.boHq}`;
+      document.getElementById('bo-summary-name').textContent = `${currentBO.boName} (Emp ID: ${currentBO.boEmpId})`;
+      document.getElementById('bo-summary-territory').textContent =
+        `BU: ${currentBO.bu} • Region: ${currentBO.region} • HQ: ${currentBO.boHq} (${currentBO.hqType}) • ABM HQ: ${currentBO.abmHq} • CFA: ${currentBO.cfa}`;
+
+      resetFarmerOnly();
+      renderFarmerList();
+      switchTab('upload');
+    }
+
+    function logoutBO() {
+      currentBO = null;
+      localStorage.removeItem('tql_logged_in_bo');
+      activeModalFarmer = null;
+
+      document.getElementById('app-workspace').classList.add('hidden');
+      document.getElementById('main-nav-tabs').classList.add('hidden');
+      document.getElementById('main-nav-tabs').classList.remove('flex');
+      document.getElementById('mobile-bottom-nav').classList.add('hidden');
+      document.getElementById('header-bo-controls').classList.add('hidden');
+      document.getElementById('header-bo-controls').classList.remove('flex');
+      document.getElementById('auth-screen').classList.remove('hidden');
+
+      document.getElementById('login-pin').value = '';
+      switchAuthTab('login');
+      showToast('Logged out of HQ Workspace.', '👋');
+    }
+
+    function openEditBOProfile() {
+      if (!currentBO) return;
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('app-workspace').classList.add('hidden');
+      document.getElementById('main-nav-tabs').classList.add('hidden');
+      document.getElementById('main-nav-tabs').classList.remove('flex');
+      document.getElementById('mobile-bottom-nav').classList.add('hidden');
+      switchAuthTab('register');
+
+      const buSel = document.getElementById('select-bu');
+      buSel.value = currentBO.bu || '';
+      onBUChange();
+
+      const regSel = document.getElementById('select-region');
+      if (currentBO.region && !Array.from(regSel.options).some(o => o.value === currentBO.region)) {
+        const opt = document.createElement('option');
+        opt.value = currentBO.region;
+        opt.textContent = currentBO.region;
+        regSel.appendChild(opt);
+      }
+      regSel.value = currentBO.region || '';
+      onRegionChange();
+
+      document.getElementById('bo-name-input').value = currentBO.boName || '';
+      document.getElementById('bo-emp-id').value = currentBO.boEmpId || '';
+      document.getElementById('bo-pin').value = currentBO.pin || '';
+      document.getElementById('bo-email').value = currentBO.boEmail || '';
+      document.getElementById('bo-hq-name').value = currentBO.boHq || '';
+      document.getElementById('abm-hq-name').value = currentBO.abmHq || '';
+
+      const cfaSel = document.getElementById('cfa-input');
+      if (currentBO.cfa && !Array.from(cfaSel.options).some(o => o.value === currentBO.cfa)) {
+        const cOpt = document.createElement('option');
+        cOpt.value = currentBO.cfa;
+        cOpt.textContent = currentBO.cfa;
+        cfaSel.appendChild(cOpt);
+      }
+      cfaSel.value = currentBO.cfa || '';
+      document.getElementById('select-hq-type').value = currentBO.hqType || '';
+    }
+
+    function initBUDropdown() {
+      const buSelect = document.getElementById('select-bu');
+      if (!buSelect) return;
+      const prev = buSelect.value;
+      const bus = Object.keys(BU_REGIONS).sort();
+      buSelect.innerHTML = '<option value="">Select BU Unit</option>' +
+        bus.map(bu => `<option value="${escapeHtml(bu)}">${escapeHtml(bu)}</option>`).join('');
+      if (prev && bus.includes(prev)) {
+        buSelect.value = prev;
+      }
+    }
+
+    function onBUChange() {
+      const bu = document.getElementById('select-bu').value;
+      const regSelect = document.getElementById('select-region');
+      const cfaSelect = document.getElementById('cfa-input');
+
+      cfaSelect.innerHTML = '<option value="">Select Region first</option>';
+      cfaSelect.disabled = true;
+
+      if (!bu || !BU_REGIONS[bu]) {
+        regSelect.innerHTML = '<option value="">Select Region</option>';
+        regSelect.disabled = true;
+        return;
+      }
+
+      const regions = BU_REGIONS[bu] || [];
+      regSelect.disabled = false;
+      regSelect.innerHTML = '<option value="">Select Region</option>' +
+        regions.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+    }
+
+    function onRegionChange() {
+      const bu = document.getElementById('select-bu').value;
+      const region = document.getElementById('select-region').value;
+      const cfaSelect = document.getElementById('cfa-input');
+
+      if (!region) {
+        cfaSelect.innerHTML = '<option value="">Select Region first</option>';
+        cfaSelect.disabled = true;
+        return;
+      }
+
+      const sheetCfas = HIERARCHY_ROWS
+        .filter(r => (!bu || r.bu === bu) && r.region === region && r.cfa)
+        .map(r => r.cfa);
+      const mappedCfas = REGION_CFAS[region] || [];
+      const cfas = Array.from(new Set([...mappedCfas, ...sheetCfas])).sort();
+
+      cfaSelect.disabled = false;
+      cfaSelect.innerHTML = '<option value="">Select CFA</option>' +
+        cfas.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     }
 
     async function handleBORegister() {
       const bu = document.getElementById('select-bu').value.trim();
       const region = document.getElementById('select-region').value.trim();
-      const boSelectVal = document.getElementById('select-bo-name').value.trim();
-      const boName = boSelectVal === '__OTHER__'
-        ? document.getElementById('bo-name-custom').value.trim()
-        : boSelectVal;
+      const boName = (document.getElementById('bo-name-input').value || '').trim();
       const boEmpId = document.getElementById('bo-emp-id').value.trim();
       const pin = document.getElementById('bo-pin').value.trim();
       const boEmail = document.getElementById('bo-email').value.trim();
@@ -962,140 +1008,53 @@
       const hqType = document.getElementById('select-hq-type').value.trim();
 
       if (!bu || !region || !boName || !boEmpId || !boEmail || !boHq || !abmHq || !cfa || !hqType) {
-        showToast('Please fill all required hierarchy & BO fields.', '⚠️');
+        showToast('Please fill all required BO & HQ fields.', '⚠️');
         return;
       }
       if (!/^\d{4}$/.test(pin)) {
-        showToast('Please create a valid 4-digit numeric PIN.', '🔒');
+        showToast('Please set a 4-digit numeric PIN (e.g., 1234).', '⚠️');
+        document.getElementById('bo-pin').focus();
         return;
       }
 
-      const boProfile = { bu, region, boName, boEmpId, boEmail, boHq, abmHq, cfa, hqType, pin };
+      const profile = { boEmpId, pin, boName, boEmail, bu, region, boHq, abmHq, cfa, hqType };
 
-      // Save/Update locally
-      const existingIdx = registeredBOs.findIndex(b => String(b.boEmpId).trim().toLowerCase() === boEmpId.toLowerCase());
+      const existingIdx = registeredBOs.findIndex(
+        b => String(b.boEmpId).trim().toLowerCase() === boEmpId.toLowerCase()
+      );
       if (existingIdx >= 0) {
-        registeredBOs[existingIdx] = boProfile;
+        registeredBOs[existingIdx] = profile;
       } else {
-        registeredBOs.push(boProfile);
+        registeredBOs.push(profile);
       }
-      persistLocalState();
+      localStorage.setItem('tql_registered_bos', JSON.stringify(registeredBOs));
 
-      // Sync to Google Sheets if connected
       const apiUrl = getActiveApiUrl();
       if (apiUrl) {
-        const btn = document.getElementById('register-btn');
-        btn.disabled = true;
-        btn.textContent = 'Saving to Sheet...';
         try {
           await fetch(apiUrl, {
             method: 'POST',
+            mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'registerBO', ...boProfile })
+            body: JSON.stringify({ action: 'registerBO', ...profile })
           });
         } catch (err) {
           console.error('BO registration sync error:', err);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Save BO Profile & Enter HQ Portal →';
         }
       }
 
-      enterBOWorkspace(boProfile);
-      showToast(`Profile saved for ${boName} (${boHq} HQ)!`, '✅');
-    }
-
-    function enterBOWorkspace(bo) {
-      currentBO = bo;
-      persistLocalState();
-
-      document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('app-workspace').classList.remove('hidden');
-
-      const topTabs = document.getElementById('main-nav-tabs');
-      topTabs.classList.remove('hidden');
-      topTabs.classList.add('hidden', 'sm:flex');
-
-      document.getElementById('mobile-bottom-nav').classList.remove('hidden');
-
-      const headerControls = document.getElementById('header-bo-controls');
-      headerControls.classList.remove('hidden');
-      headerControls.classList.add('flex');
-
-      document.getElementById('header-bo-chip').textContent = `👤 ${bo.boName} • ${bo.boHq} HQ`;
-      document.getElementById('bo-summary-name').textContent = `${bo.boName} (Emp ID: ${bo.boEmpId})`;
-      document.getElementById('bo-summary-territory').textContent =
-        `${bo.bu} • ${bo.region} • HQ: ${bo.boHq} (${bo.hqType}) • ABM HQ: ${bo.abmHq} • CFA: ${bo.cfa}`;
-
-      resetFarmerOnly();
-      renderFarmerList();
-      switchTab('upload');
-    }
-
-    function openEditBOProfile() {
-      if (!currentBO) return;
-      document.getElementById('app-workspace').classList.add('hidden');
-      const topTabs = document.getElementById('main-nav-tabs');
-      topTabs.classList.add('hidden');
-      topTabs.classList.remove('sm:flex');
-      document.getElementById('mobile-bottom-nav').classList.add('hidden');
-      document.getElementById('auth-screen').classList.remove('hidden');
-      switchAuthTab('register');
-
-      // Pre-fill existing BO profile into registration form
-      document.getElementById('select-bu').value = currentBO.bu || '';
-      onBUChange();
-      document.getElementById('select-region').value = currentBO.region || '';
-      onRegionChange();
-
-      const boSelect = document.getElementById('select-bo-name');
-      const hasOption = Array.from(boSelect.options).some(o => o.value === currentBO.boName);
-      if (hasOption) {
-        boSelect.value = currentBO.boName;
-        document.getElementById('bo-name-custom-wrap').classList.add('hidden');
-      } else {
-        boSelect.value = '__OTHER__';
-        document.getElementById('bo-name-custom-wrap').classList.remove('hidden');
-        document.getElementById('bo-name-custom').value = currentBO.boName || '';
-      }
-
-      document.getElementById('bo-emp-id').value = currentBO.boEmpId || '';
-      document.getElementById('bo-pin').value = currentBO.pin || '';
-      document.getElementById('bo-email').value = currentBO.boEmail || '';
-      document.getElementById('bo-hq-name').value = currentBO.boHq || '';
-      document.getElementById('abm-hq-name').value = currentBO.abmHq || '';
-      populateCFADropdown(currentBO.region || '', currentBO.cfa || '');
-      document.getElementById('select-hq-type').value = currentBO.hqType || '';
-    }
-
-    function logoutBO() {
-      currentBO = null;
-      localStorage.removeItem('tql_logged_in_bo');
-      document.getElementById('app-workspace').classList.add('hidden');
-      const topTabs = document.getElementById('main-nav-tabs');
-      topTabs.classList.add('hidden');
-      topTabs.classList.remove('sm:flex');
-      document.getElementById('mobile-bottom-nav').classList.add('hidden');
-      document.getElementById('header-bo-controls').classList.add('hidden');
-      document.getElementById('header-bo-controls').classList.remove('flex');
-      document.getElementById('auth-screen').classList.remove('hidden');
-      document.getElementById('login-pin').value = '';
-      switchAuthTab('login');
-      showToast('Logged out successfully.', '🚪');
+      enterBOWorkspace(profile);
+      showToast(`BO Profile saved for ${boName}!`, '✅');
     }
 
     // =========================================================================
-    // 7. HQ-WISE FARMER FILTERING, LOOKUP & PHOTO UPLOAD
+    // 5. HQ-SCOPED FARMER LOOKUP, PHOTO UPLOAD & SUBMISSION
     // =========================================================================
     function getMyHQFarmers() {
       if (!currentBO) return [];
-      const myHq = (currentBO.boHq || '').trim().toLowerCase();
-      const myEmp = String(currentBO.boEmpId || '').trim().toLowerCase();
-      return farmersDB.filter(f => {
-        const fHq = (f.boHq || '').trim().toLowerCase();
-        const fEmp = String(f.boEmpId || '').trim().toLowerCase();
-        return (myHq && fHq === myHq) || (myEmp && fEmp === myEmp);
-      });
+      return farmersDB.filter(
+        f => String(f.boHq || '').trim().toLowerCase() === String(currentBO.boHq || '').trim().toLowerCase()
+      );
     }
 
     function getSelectedPillar() {
@@ -1104,61 +1063,43 @@
     }
 
     function selectMonthRadio(pillar) {
-      ['trust', 'quality', 'legacy'].forEach(p => {
+      const pillars = ['trust', 'quality', 'legacy'];
+      pillars.forEach(p => {
         const card = document.getElementById(`card-${p}`);
-        const radio = card.querySelector('input[type="radio"]');
-        if (p === pillar) {
-          radio.checked = true;
-          card.className = 'relative cursor-pointer rounded-xl border-2 border-brand-600 bg-brand-50/60 py-3.5 px-2 text-center transition select-none';
-        } else {
-          radio.checked = false;
-          card.className = 'relative cursor-pointer rounded-xl border-2 border-slate-200 hover:border-slate-300 py-3.5 px-2 text-center transition select-none';
+        const radio = card ? card.querySelector('input[type="radio"]') : null;
+        if (radio) radio.checked = (p === pillar);
+        if (card) {
+          card.className = (p === pillar)
+            ? 'relative cursor-pointer rounded-xl border-2 border-brand-600 bg-brand-50/60 py-3.5 px-2 text-center transition select-none'
+            : 'relative cursor-pointer rounded-xl border-2 border-slate-200 hover:border-slate-300 py-3.5 px-2 text-center transition select-none';
         }
       });
-      updateLiveMiniPreview();
     }
 
     function handleMobileLookup(rawVal) {
-      const cleaned = rawVal.replace(/\D/g, '').slice(0, 10);
+      const digits = String(rawVal || '').replace(/\D/g, '').slice(0, 10);
       const input = document.getElementById('farmer-mobile');
-      if (input.value !== cleaned) input.value = cleaned;
+      if (input.value !== digits) input.value = digits;
 
       const statusEl = document.getElementById('lookup-status');
-      ['trust', 'quality', 'legacy'].forEach(p => {
-        document.getElementById(`status-pill-${p}`).classList.add('hidden');
-      });
-
-      if (cleaned.length < 10) {
+      if (digits.length < 10) {
         statusEl.textContent = 'Enter 10-digit mobile to auto-link campaign photos';
         statusEl.className = 'text-xs font-medium text-slate-400 mt-1';
         updateLiveMiniPreview();
         return;
       }
 
-      const myFarmers = getMyHQFarmers();
-      const existing = myFarmers.find(f => String(f.mobile).trim() === cleaned);
-      if (existing) {
-        document.getElementById('farmer-name').value = existing.name || '';
-        const doneCount = ['trust', 'quality', 'legacy'].filter(p => Boolean(existing.photos && existing.photos[p])).length;
-
-        ['trust', 'quality', 'legacy'].forEach(p => {
-          if (existing.photos && existing.photos[p]) {
-            document.getElementById(`status-pill-${p}`).classList.remove('hidden');
-          }
-        });
-
-        // Auto-select next missing pillar
-        if (!existing.photos.trust) selectMonthRadio('trust');
-        else if (!existing.photos.quality) selectMonthRadio('quality');
-        else if (!existing.photos.legacy) selectMonthRadio('legacy');
-
-        statusEl.textContent = `✓ Existing farmer found in ${currentBO.boHq} HQ (${doneCount}/3 uploaded)`;
+      const match = getMyHQFarmers().find(f => String(f.mobile).trim() === digits);
+      if (match) {
+        if (match.name) document.getElementById('farmer-name').value = match.name;
+        if (match.farmName) document.getElementById('farm-name').value = match.farmName;
+        const count = ['trust', 'quality', 'legacy'].filter(k => Boolean(match.photos && match.photos[k])).length;
+        statusEl.textContent = `✓ Existing HQ farmer found (${count}/3 photos uploaded)`;
         statusEl.className = 'text-xs font-bold text-emerald-700 mt-1';
       } else {
-        statusEl.textContent = `New farmer for ${currentBO ? currentBO.boHq : 'your'} HQ`;
-        statusEl.className = 'text-xs font-bold text-brand-700 mt-1';
+        statusEl.textContent = 'New farmer under your HQ — ready to start collage';
+        statusEl.className = 'text-xs font-semibold text-brand-700 mt-1';
       }
-
       updateLiveMiniPreview();
     }
 
@@ -1170,350 +1111,409 @@
       reader.onload = function (e) {
         const img = new Image();
         img.onload = function () {
-          // Resize to max 900px for crisp collage + fast upload
-          const maxDim = 900;
+          const maxDim = 1080;
           let w = img.width;
           let h = img.height;
-          if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
-          else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          selectedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.85);
 
-          const c = document.createElement('canvas');
-          c.width = w;
-          c.height = h;
-          c.getContext('2d').drawImage(img, 0, 0, w, h);
-          setSelectedPhoto(c.toDataURL('image/jpeg', 0.85));
+          document.getElementById('upload-preview-img').src = selectedPhotoBase64;
+          document.getElementById('upload-placeholder').classList.add('hidden');
+          document.getElementById('upload-preview-wrap').classList.remove('hidden');
+          document.getElementById('upload-preview-wrap').classList.add('flex');
+          updateLiveMiniPreview();
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function useSamplePhoto() {
-      const pillar = getSelectedPillar();
-      const labels = { trust: 'Trust', quality: 'Quality', legacy: 'Legacy' };
-      const dataUrl = createSampleFieldPhoto(pillar, labels[pillar]);
-      setSelectedPhoto(dataUrl);
-      showToast(`Loaded sample ${labels[pillar]} field photo`, '✨');
-    }
-
-    function setSelectedPhoto(dataUrl) {
-      selectedPhotoDataUrl = dataUrl;
-      document.getElementById('upload-preview-img').src = dataUrl;
-      document.getElementById('upload-placeholder').classList.add('hidden');
-      const wrap = document.getElementById('upload-preview-wrap');
-      wrap.classList.remove('hidden');
-      wrap.classList.add('flex');
-      updateLiveMiniPreview();
-    }
-
     function clearSelectedPhoto() {
-      selectedPhotoDataUrl = null;
-      const galleryInput = document.getElementById('photo-input');
-      const cameraInput = document.getElementById('photo-camera-input');
-      if (galleryInput) galleryInput.value = '';
-      if (cameraInput) cameraInput.value = '';
+      selectedPhotoBase64 = null;
+      document.getElementById('photo-input').value = '';
+      document.getElementById('photo-camera-input').value = '';
+      document.getElementById('upload-preview-img').src = '';
+      document.getElementById('upload-preview-wrap').classList.add('hidden');
+      document.getElementById('upload-preview-wrap').classList.remove('flex');
       document.getElementById('upload-placeholder').classList.remove('hidden');
-      const wrap = document.getElementById('upload-preview-wrap');
-      wrap.classList.add('hidden');
-      wrap.classList.remove('flex');
       updateLiveMiniPreview();
-    }
-
-    function updateLiveMiniPreview() {
-      const mobile = (document.getElementById('farmer-mobile').value || '').trim();
-      const name = (document.getElementById('farmer-name').value || '').trim();
-      const activePillar = getSelectedPillar();
-
-      const existing = getMyHQFarmers().find(f => String(f.mobile).trim() === mobile);
-      const photos = {
-        trust: existing && existing.photos ? existing.photos.trust : null,
-        quality: existing && existing.photos ? existing.photos.quality : null,
-        legacy: existing && existing.photos ? existing.photos.legacy : null
-      };
-      if (selectedPhotoDataUrl) {
-        photos[activePillar] = selectedPhotoDataUrl;
-      }
-
-      const labels = { trust: 'Trust', quality: 'Quality', legacy: 'Legacy' };
-      let count = 0;
-      ['trust', 'quality', 'legacy'].forEach(p => {
-        const slot = document.getElementById(`mini-slot-${p}`);
-        if (photos[p]) {
-          count++;
-          slot.innerHTML = `<img src="${photos[p]}" alt="${labels[p]}" class="w-full h-full object-cover" />`;
-        } else {
-          slot.innerHTML = `<span class="text-[10px] text-emerald-200/60 font-medium">${labels[p]}</span>`;
-        }
-      });
-
-      const badge = document.getElementById('live-progress-badge');
-      badge.textContent = `${count} / 3 Photos`;
-      badge.className = count === 3
-        ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800'
-        : 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
-
-      document.getElementById('mini-farmer-name').textContent = name || 'Farmer Name';
-      document.getElementById('mini-farmer-meta').textContent = currentBO
-        ? `${currentBO.boHq} HQ • ${currentBO.region} • ${currentBO.bu}`
-        : 'HQ • Region • BU';
     }
 
     function resetFarmerOnly() {
       document.getElementById('farmer-mobile').value = '';
       document.getElementById('farmer-name').value = '';
+      document.getElementById('farm-name').value = '';
       document.getElementById('lookup-status').textContent = 'Enter 10-digit mobile to auto-link campaign photos';
       document.getElementById('lookup-status').className = 'text-xs font-medium text-slate-400 mt-1';
-      ['trust', 'quality', 'legacy'].forEach(p => {
-        document.getElementById(`status-pill-${p}`).classList.add('hidden');
-      });
       clearSelectedPhoto();
       selectMonthRadio('trust');
       updateLiveMiniPreview();
     }
 
+    function updateLiveMiniPreview() {
+      const mobile = (document.getElementById('farmer-mobile').value || '').trim();
+      const name = (document.getElementById('farmer-name').value || '').trim() || 'Farmer Name';
+      const farmName = (document.getElementById('farm-name').value || '').trim() || 'Farm Name';
+      const activePillar = getSelectedPillar();
+
+      document.getElementById('mini-farmer-name').textContent = name;
+      document.getElementById('mini-farm-name').textContent = farmName;
+
+      const existing = getMyHQFarmers().find(f => String(f.mobile).trim() === mobile);
+      const previewPhotos = {
+        trust: (existing && existing.photos && existing.photos.trust) || null,
+        quality: (existing && existing.photos && existing.photos.quality) || null,
+        legacy: (existing && existing.photos && existing.photos.legacy) || null
+      };
+
+      if (selectedPhotoBase64) {
+        previewPhotos[activePillar] = selectedPhotoBase64;
+      }
+
+      let doneCount = 0;
+      ['trust', 'quality', 'legacy'].forEach(p => {
+        const imgEl = document.getElementById(`mini-img-${p}`);
+        const emptyEl = document.getElementById(`mini-empty-${p}`);
+        const pillEl = document.getElementById(`status-pill-${p}`);
+        const hasExisting = Boolean(existing && existing.photos && existing.photos[p]);
+
+        if (pillEl) {
+          if (hasExisting) pillEl.classList.remove('hidden');
+          else pillEl.classList.add('hidden');
+        }
+
+        if (previewPhotos[p]) {
+          doneCount++;
+          imgEl.src = previewPhotos[p];
+          imgEl.classList.remove('hidden');
+          emptyEl.classList.add('hidden');
+        } else {
+          imgEl.src = '';
+          imgEl.classList.add('hidden');
+          emptyEl.classList.remove('hidden');
+        }
+      });
+
+      const badge = document.getElementById('live-progress-badge');
+      badge.textContent = `${doneCount} / 3 Photos`;
+      badge.className = (doneCount === 3)
+        ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800'
+        : 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+    }
+
     async function submitFarmerPhoto() {
       if (!currentBO) {
-        showToast('Please login first.', '🔒');
+        showToast('Please log in first.', '🔒');
         return;
       }
 
-      const mobile = document.getElementById('farmer-mobile').value.replace(/\D/g, '').trim();
-      const name = document.getElementById('farmer-name').value.trim();
+      const mobile = (document.getElementById('farmer-mobile').value || '').replace(/\D/g, '');
+      const name = (document.getElementById('farmer-name').value || '').trim();
+      const farmName = (document.getElementById('farm-name').value || '').trim();
       const pillar = getSelectedPillar();
 
-      if (mobile.length !== 10) {
-        showToast('Please enter a valid 10-digit Farmer Mobile Number.', '⚠️');
+      if (!/^\d{10}$/.test(mobile)) {
+        showToast('Please enter a valid 10-digit farmer mobile number.', '⚠️');
+        document.getElementById('farmer-mobile').focus();
         return;
       }
       if (!name) {
-        showToast('Please enter the Farmer Full Name.', '⚠️');
+        showToast('Please enter the farmer\'s full name.', '⚠️');
+        document.getElementById('farmer-name').focus();
         return;
       }
-      if (!selectedPhotoDataUrl) {
-        showToast('Please capture or select a farmer photo.', '📷');
+      if (!farmName) {
+        showToast('Please enter the farm name.', '⚠️');
+        document.getElementById('farm-name').focus();
+        return;
+      }
+      if (!selectedPhotoBase64) {
+        showToast('Please capture or select a farmer photo first.', '📷');
         return;
       }
 
-      // Find or create farmer record
-      let farmer = farmersDB.find(
-        f => String(f.mobile).trim() === mobile && (f.boHq || '').toLowerCase() === (currentBO.boHq || '').toLowerCase()
-      );
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Saving &amp; Mapping Photo...</span>';
 
-      if (!farmer) {
-        farmer = {
-          mobile,
-          name,
-          bu: currentBO.bu,
-          region: currentBO.region,
-          boName: currentBO.boName,
-          boEmpId: currentBO.boEmpId,
-          boEmail: currentBO.boEmail,
-          boHq: currentBO.boHq,
-          abmHq: currentBO.abmHq,
-          cfa: currentBO.cfa,
-          hqType: currentBO.hqType,
-          collageDriveUrl: '',
-          collageDownloadUrl: '',
-          photos: { trust: null, quality: null, legacy: null }
-        };
-        farmersDB.unshift(farmer);
-      } else {
-        farmer.name = name;
-      }
-
-      farmer.photos[pillar] = selectedPhotoDataUrl;
-
-      const isComplete = Boolean(farmer.photos.trust && farmer.photos.quality && farmer.photos.legacy);
-      let collageDataUrl = '';
-
-      if (isComplete) {
-        collageDataUrl = await buildCollageDataUrl(farmer);
-      }
-
-      // Sync to Google Sheets & Drive if connected
-      const apiUrl = getActiveApiUrl();
-      if (apiUrl) {
-        const btn = document.getElementById('submit-btn');
-        btn.disabled = true;
-        btn.innerHTML = '<span>⏳ Saving to Sheet...</span>';
-        try {
-          const resp = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'uploadFarmerPhoto',
-              bu: currentBO.bu,
-              region: currentBO.region,
-              cfa: currentBO.cfa,
-              abmHq: currentBO.abmHq,
-              boName: currentBO.boName,
-              boEmail: currentBO.boEmail,
-              boEmpId: currentBO.boEmpId,
-              boHq: currentBO.boHq,
-              hqType: currentBO.hqType,
-              farmerMobile: mobile,
-              farmerName: name,
-              pillar: pillar,
-              photoBase64: selectedPhotoDataUrl,
-              collageBase64: collageDataUrl
-            })
-          });
-          const resJson = await resp.json();
-          if (resJson && resJson.collageViewUrl) {
-            farmer.collageDriveUrl = resJson.collageViewUrl;
-            farmer.collageDownloadUrl = resJson.collageDownloadUrl || resJson.collageViewUrl;
-          }
-        } catch (err) {
-          console.error('Sheet sync error:', err);
-          showToast('Saved locally; could not reach Google Sheet endpoint.', '⚠️');
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = '<span>💾 Save Photo &amp; Map to Frame</span>';
+      try {
+        let farmer = farmersDB.find(f => String(f.mobile).trim() === mobile);
+        if (!farmer) {
+          farmer = {
+            mobile,
+            name,
+            farmName,
+            bu: currentBO.bu,
+            region: currentBO.region,
+            boHq: currentBO.boHq,
+            boName: currentBO.boName,
+            boEmpId: currentBO.boEmpId,
+            boEmail: currentBO.boEmail,
+            abmHq: currentBO.abmHq,
+            cfa: currentBO.cfa,
+            hqType: currentBO.hqType,
+            photos: { trust: null, quality: null, legacy: null },
+            collageDriveUrl: '',
+            collageDownloadUrl: ''
+          };
+          farmersDB.unshift(farmer);
+        } else {
+          farmer.name = name;
+          farmer.farmName = farmName;
+          if (!farmer.photos) farmer.photos = { trust: null, quality: null, legacy: null };
         }
-      }
 
-      renderFarmerList();
-      handleMobileLookup(mobile);
-      clearSelectedPhoto();
+        farmer.photos[pillar] = selectedPhotoBase64;
+        const isComplete = Boolean(farmer.photos.trust && farmer.photos.quality && farmer.photos.legacy);
+        const collageDataUrl = isComplete ? await buildCollageDataUrl(farmer) : '';
 
-      const pillarName = pillar.charAt(0).toUpperCase() + pillar.slice(1);
-      if (isComplete) {
-        showToast(`All 3 pillars complete for ${farmer.name}! Collage ready.`, '🎉');
-        openCollageModal(farmer.mobile);
-      } else {
-        showToast(`${pillarName} photo saved for ${farmer.name}!`, '✅');
+        const apiUrl = getActiveApiUrl();
+        if (apiUrl) {
+          try {
+            await fetch(apiUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'uploadFarmerPhoto',
+                farmerMobile: farmer.mobile,
+                farmerName: farmer.name,
+                farmName: farmer.farmName,
+                pillar,
+                photoBase64: selectedPhotoBase64,
+                collageBase64: collageDataUrl,
+                bu: farmer.bu,
+                region: farmer.region,
+                boHq: farmer.boHq,
+                boName: farmer.boName,
+                boEmpId: farmer.boEmpId,
+                boEmail: farmer.boEmail,
+                abmHq: farmer.abmHq,
+                cfa: farmer.cfa,
+                hqType: farmer.hqType
+              })
+            });
+          } catch (syncErr) {
+            console.error('Upload sync error:', syncErr);
+          }
+        }
+
+        renderFarmerList();
+        updateLiveMiniPreview();
+        clearSelectedPhoto();
+
+        if (isComplete) {
+          showToast(`All 3 pillars complete for ${farmer.name}! Collage ready.`, '🎉');
+          await openCollageModal(farmer.mobile);
+        } else {
+          const count = ['trust', 'quality', 'legacy'].filter(k => Boolean(farmer.photos[k])).length;
+          showToast(`${pillar.toUpperCase()} photo saved (${count}/3 for ${farmer.name}).`, '✅');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>💾 Save Photo &amp; Map to Frame</span>';
       }
     }
 
     // =========================================================================
-    // 8. MY HQ FARMER COLLAGES LIST (STRICTLY HQ-FILTERED)
+    // 6. HQ COLLAGES LIST RENDERING
     // =========================================================================
     function renderFarmerList() {
       const myFarmers = getMyHQFarmers();
-      const completedCount = myFarmers.filter(f => f.photos.trust && f.photos.quality && f.photos.legacy).length;
-      const inProgressCount = myFarmers.length - completedCount;
+      const total = myFarmers.length;
+      const completed = myFarmers.filter(f => f.photos && f.photos.trust && f.photos.quality && f.photos.legacy).length;
+      const inProgress = total - completed;
 
-      document.getElementById('nav-farmer-count').textContent = myFarmers.length;
-      const mobCountEl = document.getElementById('mob-farmer-count');
-      if (mobCountEl) mobCountEl.textContent = myFarmers.length;
-      document.getElementById('stat-total').textContent = myFarmers.length;
-      document.getElementById('stat-completed').textContent = completedCount;
-      document.getElementById('stat-progress').textContent = inProgressCount;
+      const elTotal = document.getElementById('stat-total');
+      const elComp = document.getElementById('stat-completed');
+      const elProg = document.getElementById('stat-progress');
+      const navCount = document.getElementById('nav-farmer-count');
+      const mobCount = document.getElementById('mob-farmer-count');
 
-      const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      const filterStatus = document.getElementById('filter-status').value;
-
-      const filtered = myFarmers.filter(f => {
-        const isDone = Boolean(f.photos.trust && f.photos.quality && f.photos.legacy);
-        if (filterStatus === 'completed' && !isDone) return false;
-        if (filterStatus === 'in-progress' && isDone) return false;
-        if (!query) return true;
-        return (
-          (f.name || '').toLowerCase().includes(query) ||
-          String(f.mobile || '').includes(query)
-        );
-      });
+      if (elTotal) elTotal.textContent = total;
+      if (elComp) elComp.textContent = completed;
+      if (elProg) elProg.textContent = inProgress;
+      if (navCount) navCount.textContent = total;
+      if (mobCount) mobCount.textContent = total;
 
       const grid = document.getElementById('farmer-cards-grid');
+      if (!grid) return;
+
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('filter-status')?.value || 'all';
+
+      const filtered = myFarmers.filter(f => {
+        const isDone = Boolean(f.photos && f.photos.trust && f.photos.quality && f.photos.legacy);
+        if (statusFilter === 'completed' && !isDone) return false;
+        if (statusFilter === 'in-progress' && isDone) return false;
+        if (query) {
+          const hay = `${f.name || ''} ${f.farmName || ''} ${f.mobile || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
       if (filtered.length === 0) {
         grid.innerHTML = `
-          <div class="md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
-            <p class="text-2xl mb-2">🌾</p>
-            <p class="text-sm font-bold text-slate-700">No farmers found in ${currentBO ? currentBO.boHq : 'your'} HQ</p>
-            <p class="text-xs text-slate-500 mt-1">Upload a farmer's Trust, Quality, or Legacy photo to get started.</p>
-          </div>`;
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-800">No farmer records match your filter</p>
+            <p class="text-xs text-slate-500">Switch to Upload Photo to capture Trust, Quality &amp; Legacy photos for your HQ.</p>
+          </div>
+        `;
         return;
       }
 
       grid.innerHTML = filtered.map(f => {
-        const count = ['trust', 'quality', 'legacy'].filter(p => Boolean(f.photos[p])).length;
-        const isDone = count === 3;
-        const badgeHtml = isDone
-          ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">✓ Collage Ready</span>'
-          : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${count} / 3 Uploaded</span>`;
+        const pTrust = Boolean(f.photos && f.photos.trust);
+        const pQual = Boolean(f.photos && f.photos.quality);
+        const pLeg = Boolean(f.photos && f.photos.legacy);
+        const doneCount = [pTrust, pQual, pLeg].filter(Boolean).length;
+        const isReady = doneCount === 3;
 
-        const thumb = (src, label) => src
-          ? `<div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200"><img src="${src}" alt="${label}" class="w-full h-full object-cover" /><span class="absolute bottom-1 left-1 right-1 text-center text-[10px] font-extrabold bg-black/60 text-white rounded px-1 py-0.5">${label}</span></div>`
-          : `<div class="aspect-square rounded-xl border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-[11px] font-bold text-slate-400"><span>${label}</span><span class="text-[9px] font-medium">Pending</span></div>`;
-
-        const actionBtn = isDone
-          ? `<button type="button" onclick="openCollageModal('${f.mobile}')" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shadow transition cursor-pointer">🖼️ View &amp; Download Collage</button>`
-          : `<button type="button" onclick="loadFarmerForUpload('${f.mobile}')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow transition cursor-pointer">📸 Upload Next Photo</button>`;
+        const renderThumb = (src, label, active) => active
+          ? `<div class="aspect-square rounded-lg overflow-hidden border border-slate-200 bg-slate-100"><img src="${src}" alt="${label}" class="w-full h-full object-cover" /></div>`
+          : `<div class="aspect-square rounded-lg border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-[10px] font-bold text-slate-400 uppercase"><span>${label}</span><span>Pending</span></div>`;
 
         return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5 flex flex-col justify-between">
+          <div class="bg-white rounded-2xl border ${isReady ? 'border-emerald-200' : 'border-slate-200'} p-4 shadow-sm flex flex-col justify-between gap-4">
             <div class="space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <h4 class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(f.name)}</h4>
-                  <p class="text-xs text-slate-500 font-medium">📱 ${escapeHtml(f.mobile)} • ${escapeHtml(f.boHq)} HQ</p>
+                  <p class="text-xs font-semibold text-brand-700 truncate">${escapeHtml(f.farmName || 'Farm Name')}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">📱 ${escapeHtml(f.mobile)} • ${escapeHtml(f.boHq)}</p>
                 </div>
-                ${badgeHtml}
+                <span class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${isReady ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${isReady ? '✓ Ready (3/3)' : `${doneCount}/3 Photos`}
+                </span>
               </div>
+
               <div class="grid grid-cols-3 gap-2">
-                ${thumb(f.photos.trust, 'Trust')}
-                ${thumb(f.photos.quality, 'Quality')}
-                ${thumb(f.photos.legacy, 'Legacy')}
+                ${renderThumb(f.photos?.trust, 'Trust', pTrust)}
+                ${renderThumb(f.photos?.quality, 'Quality', pQual)}
+                ${renderThumb(f.photos?.legacy, 'Legacy', pLeg)}
               </div>
             </div>
-            ${actionBtn}
-          </div>`;
+
+            <button
+              type="button"
+              onclick="openCollageModal('${escapeHtml(f.mobile)}')"
+              ${isReady ? '' : 'disabled'}
+              class="w-full min-h-[42px] py-2 px-4 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${
+                isReady
+                  ? 'bg-brand-700 hover:bg-brand-800 text-white shadow-sm cursor-pointer'
+                  : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+              }"
+            >
+              <span>${isReady ? '🖼️ View & Download Collage' : `Upload ${3 - doneCount} More Photo(s)`}</span>
+            </button>
+          </div>
+        `;
       }).join('');
     }
 
-    function loadFarmerForUpload(mobile) {
-      switchTab('upload');
-      document.getElementById('farmer-mobile').value = mobile;
-      handleMobileLookup(mobile);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
     // =========================================================================
-    // 9. HIGH-RES 1200x1200 COLLAGE GENERATOR, DOWNLOAD & WHATSAPP SHARE
+    // 7. CANVAS IMAGE HELPERS & COLLAGE RENDERER (VIRBAC + BROTONE VET)
     // =========================================================================
     function loadImageAsync(src) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => resolve(img);
-        img.onerror = () => {
-          // Fallback without CORS header so Drive thumbnails still render in preview
-          const fallbackImg = new Image();
-          fallbackImg.onload = () => resolve(fallbackImg);
-          fallbackImg.onerror = reject;
-          fallbackImg.src = src;
-        };
+        img.onerror = reject;
         img.src = src;
       });
     }
 
-    function drawCoverImage(ctx, img, x, y, w, h, radius) {
+    function drawCoverImage(ctx, img, x, y, w, h, radius = 0) {
       ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(x + radius, y);
-      ctx.arcTo(x + w, y, x + w, y + h, radius);
-      ctx.arcTo(x + w, y + h, x, y + h, radius);
-      ctx.arcTo(x, y + h, x, y, radius);
-      ctx.arcTo(x, y, x + w, y, radius);
-      ctx.closePath();
-      ctx.clip();
+      if (radius > 0) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+        ctx.clip();
+      } else {
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+      }
 
-      const imgRatio = img.width / img.height;
-      const boxRatio = w / h;
-      let drawW, drawH, offsetX, offsetY;
+      const imgRatio = img.width / (img.height || 1);
+      const boxRatio = w / (h || 1);
+      let drawW = w;
+      let drawH = h;
+      let drawX = x;
+      let drawY = y;
+
       if (imgRatio > boxRatio) {
         drawH = h;
         drawW = h * imgRatio;
-        offsetX = x - (drawW - w) / 2;
-        offsetY = y;
+        drawX = x - (drawW - w) / 2;
       } else {
         drawW = w;
         drawH = w / imgRatio;
-        offsetX = x;
-        offsetY = y - (drawH - h) / 2;
+        drawY = y - (drawH - h) / 2;
       }
-      ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
       ctx.restore();
+    }
+
+    async function drawBrotonePackshot(ctx, x, y, w, h) {
+      try {
+        const packImg = await loadImageAsync(BROTONE_PACKSHOT_URL);
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y, w, h);
+        const scale = Math.min(w / (packImg.width || w), h / (packImg.height || h));
+        const dw = (packImg.width || w) * scale;
+        const dh = (packImg.height || h) * scale;
+        ctx.drawImage(packImg, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+        ctx.restore();
+        return;
+      } catch (e) {
+        // Fallback vector packshot if external image cannot be loaded
+      }
+
+      ctx.save();
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y + h * 0.14, w, h * 0.86, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.roundRect(x + w * 0.12, y + h * 0.02, w * 0.22, h * 0.09, 4);
+      ctx.fill();
+
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(x + w * 0.15, y + h * 0.34, w * 0.70, h * 0.28);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(x + w * 0.15, y + h * 0.65, w * 0.70, h * 0.22);
+      ctx.restore();
+    }
+
+    function renderLoginPackshot() {
+      const packCanvas = document.getElementById('brotone-pack-canvas');
+      if (!packCanvas) return;
+      const ctx = packCanvas.getContext('2d');
+      ctx.clearRect(0, 0, packCanvas.width, packCanvas.height);
+      drawBrotonePackshot(ctx, 16, 10, 208, 280);
     }
 
     async function renderCollageToCanvas(canvas, farmer) {
@@ -1523,15 +1523,13 @@
       canvas.width = W;
       canvas.height = H;
 
-      // Rich emerald-gold campaign background
       const bg = ctx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, '#064e3b');
-      bg.addColorStop(0.55, '#065f46');
+      bg.addColorStop(0, '#0c2d57');
+      bg.addColorStop(0.55, '#075985');
       bg.addColorStop(1, '#0f172a');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Gold outer border frame
       ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 8;
       ctx.strokeRect(32, 32, W - 64, H - 64);
@@ -1539,90 +1537,157 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(48, 48, W - 96, H - 96);
 
-      // Header
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#fde68a';
-      ctx.font = '700 26px Inter, sans-serif';
-      ctx.fillText('CAMPAIGN JOURNEY', W / 2, 120);
+      // Virbac Logo enlarged with a tight ~0.5mm (~2px) white border around the logo
+      const virbacPad = 2;
+      let virbacBoxW = 292;
+      let virbacBoxH = 100;
+      let virbacImgDraw = null;
+
+      try {
+        const virbacImg = await loadImageAsync(VIRBAC_LOGO_URL);
+        const targetImgH = 96;
+        const aspect = (virbacImg.width && virbacImg.height) ? (virbacImg.width / virbacImg.height) : 2.9;
+        const targetImgW = Math.min(340, Math.round(targetImgH * aspect));
+        virbacBoxW = targetImgW + virbacPad * 2;
+        virbacBoxH = targetImgH + virbacPad * 2;
+        virbacImgDraw = { img: virbacImg, w: targetImgW, h: targetImgH };
+      } catch (e) {
+        virbacBoxW = 240;
+        virbacBoxH = 92;
+      }
+
+      const virbacX = 76;
+      const virbacY = 66;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(virbacX, virbacY, virbacBoxW, virbacBoxH);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = virbacPad;
+      ctx.strokeRect(virbacX, virbacY, virbacBoxW, virbacBoxH);
+
+      if (virbacImgDraw) {
+        ctx.drawImage(
+          virbacImgDraw.img,
+          virbacX + virbacPad,
+          virbacY + virbacPad,
+          virbacImgDraw.w,
+          virbacImgDraw.h
+        );
+      } else {
+        ctx.fillStyle = '#0c2d57';
+        ctx.font = '900 38px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Virbac', virbacX + virbacBoxW / 2, virbacY + virbacBoxH * 0.65);
+      }
+
+      // Brotone Vet Logo with crisp white border
+      const brotoneX = virbacX + virbacBoxW + 20;
+      const brotoneY = 70;
+      const brotoneW = 270;
+      const brotoneH = 96;
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 56px Inter, sans-serif';
-      ctx.fillText('TRUST • QUALITY • LEGACY', W / 2, 188);
+      ctx.fillRect(brotoneX, brotoneY, brotoneW, brotoneH);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(brotoneX, brotoneY, brotoneW, brotoneH);
 
-      // Divider line
-      ctx.strokeStyle = 'rgba(251,191,36,0.5)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(220, 224);
-      ctx.lineTo(W - 220, 224);
-      ctx.stroke();
+      try {
+        const brotoneImg = await loadImageAsync(BROTONE_LOGO_URL);
+        const pad = 6;
+        const maxW = brotoneW - pad * 2;
+        const maxH = brotoneH - pad * 2;
+        const scale = Math.min(maxW / (brotoneImg.width || maxW), maxH / (brotoneImg.height || maxH));
+        const dw = (brotoneImg.width || maxW) * scale;
+        const dh = (brotoneImg.height || maxH) * scale;
+        ctx.drawImage(brotoneImg, brotoneX + (brotoneW - dw) / 2, brotoneY + (brotoneH - dh) / 2, dw, dh);
+      } catch (e) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(brotoneX + 4, brotoneY + 4, brotoneW - 8, brotoneH - 8);
+        ctx.fillStyle = '#0c2d57';
+        ctx.font = '900 34px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('BROTONE VET', brotoneX + brotoneW / 2, brotoneY + brotoneH * 0.63);
+      }
 
-      // 3 Photo Slots (Clean labels: Trust, Quality, Legacy)
+      // Brotone Vet packshot container on top-right
+      await drawBrotonePackshot(ctx, 920, 46, 224, 256);
+
+      // Campaign Title
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 50px Inter, sans-serif';
+      ctx.fillText('TRUST, QUALITY & LEGACY', W / 2, 238);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '700 22px Inter, sans-serif';
+      ctx.fillText('FARMER PARTNERSHIP JOURNEY', W / 2, 274);
+
       const slots = [
-        { key: 'trust', label: 'TRUST', x: 78 },
-        { key: 'quality', label: 'QUALITY', x: 434 },
-        { key: 'legacy', label: 'LEGACY', x: 790 }
+        { key: 'trust', label: 'TRUST' },
+        { key: 'quality', label: 'QUALITY' },
+        { key: 'legacy', label: 'LEGACY' }
       ];
-      const boxW = 332;
-      const boxH = 470;
-      const boxY = 285;
 
-      for (const s of slots) {
-        // Card frame
+      const gap = 36;
+      const totalW = W - 160;
+      const cardW = (totalW - gap * 2) / 3;
+      const cardH = 540;
+      const startX = 80;
+      const startY = 325;
+
+      for (let i = 0; i < slots.length; i++) {
+        const slot = slots[i];
+        const x = startX + i * (cardW + gap);
+        const y = startY;
+
         ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        ctx.fillRect(s.x - 8, boxY - 8, boxW + 16, boxH + 86);
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(s.x - 8, boxY - 8, boxW + 16, boxH + 86);
+        ctx.beginPath();
+        ctx.roundRect(x - 6, y - 6, cardW + 12, cardH + 12, 24);
+        ctx.fill();
 
-        if (farmer.photos && farmer.photos[s.key]) {
+        const src = farmer.photos && farmer.photos[slot.key];
+        if (src) {
           try {
-            const img = await loadImageAsync(farmer.photos[s.key]);
-            drawCoverImage(ctx, img, s.x, boxY, boxW, boxH, 16);
+            const img = await loadImageAsync(src);
+            drawCoverImage(ctx, img, x, y, cardW, cardH, 20);
           } catch (e) {
-            ctx.fillStyle = '#064e3b';
-            ctx.fillRect(s.x, boxY, boxW, boxH);
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.roundRect(x, y, cardW, cardH, 20);
+            ctx.fill();
           }
         }
 
-        ctx.fillStyle = '#fde68a';
-        ctx.font = '800 32px Inter, sans-serif';
+        const pillW = 166;
+        const pillH = 44;
+        const pillX = x + (cardW - pillW) / 2;
+        const pillY = y + cardH - pillH - 18;
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, pillW, pillH, 22);
+        ctx.fill();
+
+        ctx.fillStyle = '#0c2d57';
+        ctx.font = '900 20px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(s.label, s.x + boxW / 2, boxY + boxH + 52);
+        ctx.fillText(slot.label, x + cardW / 2, pillY + 29);
       }
 
-      // Farmer & Territory Footer Box
-      ctx.fillStyle = 'rgba(255,255,255,0.1)';
-      ctx.fillRect(78, 895, W - 156, 215);
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(78, 895, W - 156, 215);
-
+      // Bottom Farmer Name & Farm Name only
+      ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 46px Inter, sans-serif';
-      ctx.fillText(farmer.name || 'Valued Farmer', W / 2, 965);
+      ctx.font = '800 44px Inter, sans-serif';
+      ctx.fillText((farmer.name || 'Farmer Name').toUpperCase(), W / 2, 965);
 
-      ctx.fillStyle = '#a7f3d0';
-      ctx.font = '600 26px Inter, sans-serif';
-      ctx.fillText(
-        `HQ: ${farmer.boHq || '-'}  |  Region: ${farmer.region || '-'}  |  ${farmer.bu || '-'}`,
-        W / 2,
-        1022
-      );
-
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '500 22px Inter, sans-serif';
-      ctx.fillText(
-        `BO: ${farmer.boName || '-'}  •  ABM HQ: ${farmer.abmHq || '-'}  •  CFA: ${farmer.cfa || '-'}`,
-        W / 2,
-        1068
-      );
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '700 32px Inter, sans-serif';
+      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, 1022);
     }
 
     async function buildCollageDataUrl(farmer) {
-      const offscreen = document.createElement('canvas');
-      await renderCollageToCanvas(offscreen, farmer);
-      return offscreen.toDataURL('image/png');
+      const tempCanvas = document.createElement('canvas');
+      await renderCollageToCanvas(tempCanvas, farmer);
+      return tempCanvas.toDataURL('image/png', 0.92);
     }
 
     async function openCollageModal(mobile) {
@@ -1630,8 +1695,8 @@
       if (!farmer) return;
       activeModalFarmer = farmer;
 
-      document.getElementById('modal-farmer-title').textContent = `${farmer.name} — Campaign Collage`;
-      document.getElementById('modal-farmer-subtitle').textContent = `${farmer.boHq} HQ • ${farmer.region} • ${farmer.bu}`;
+      document.getElementById('modal-farmer-title').textContent = `${farmer.name} — ${farmer.farmName || 'Farm'}`;
+      document.getElementById('modal-farmer-subtitle').textContent = `Mobile: ${farmer.mobile} • HQ: ${farmer.boHq}`;
       document.getElementById('collage-modal').classList.remove('hidden');
 
       const canvas = document.getElementById('collage-canvas');
@@ -1643,21 +1708,17 @@
       activeModalFarmer = null;
     }
 
-    function downloadCollagePNG() {
+    function downloadCollagePng() {
       if (!activeModalFarmer) return;
       const canvas = document.getElementById('collage-canvas');
-      const safeName = (activeModalFarmer.name || 'Farmer').replace(/[^a-z0-9]/gi, '_');
       try {
-        const dataUrl = canvas.toDataURL('image/png');
         const link = document.createElement('a');
-        link.download = `${safeName}_${activeModalFarmer.mobile}_TrustQualityLegacy.png`;
-        link.href = dataUrl;
-        document.body.appendChild(link);
+        const safeName = (activeModalFarmer.name || 'Farmer').replace(/[^a-zA-Z0-9_-]/g, '_');
+        link.download = `${safeName}_${activeModalFarmer.mobile}_Trust_Quality_Legacy.png`;
+        link.href = canvas.toDataURL('image/png');
         link.click();
-        document.body.removeChild(link);
         showToast('Collage PNG downloaded!', '⬇️');
       } catch (err) {
-        // Fallback to saved Google Drive direct download link if canvas is cross-origin
         if (activeModalFarmer.collageDownloadUrl) {
           window.open(activeModalFarmer.collageDownloadUrl, '_blank');
           showToast('Opening saved Collage PNG download...', '⬇️');
@@ -1669,17 +1730,18 @@
 
     function shareOnWhatsApp() {
       if (!activeModalFarmer) return;
+      const boName = (currentBO && currentBO.boName) || activeModalFarmer.boName || 'BO';
       const drivePart = activeModalFarmer.collageDriveUrl
-        ? `\nView / Download Collage: ${activeModalFarmer.collageDriveUrl}`
-        : '\n(Download the PNG collage and attach it to this WhatsApp message.)';
+        ? `\n${activeModalFarmer.collageDriveUrl}`
+        : '';
       const msg = encodeURIComponent(
-        `Congratulations ${activeModalFarmer.name}! Here is your Trust, Quality & Legacy Campaign Collage from ${activeModalFarmer.boHq} HQ.${drivePart}`
+        `Trust, Quality & Legacy with Brotone Vet - Here is your image from ${boName}${drivePart}`
       );
       window.open(`https://wa.me/91${activeModalFarmer.mobile}?text=${msg}`, '_blank');
     }
 
     // =========================================================================
-    // 10. TAB SWITCHING, ADMIN LOCK, GOOGLE SHEETS SYNC & SETUP MODAL
+    // 8. TAB SWITCHING, ADMIN LOCK, GOOGLE SHEETS SYNC & SETUP MODAL
     // =========================================================================
     function handleAdminSecretTap() {
       adminTapCount++;
@@ -1768,10 +1830,10 @@
       const badge = document.getElementById('connection-badge');
       if (!badge) return;
       if (isLive) {
-        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
+        badge.className = 'hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Live Organization Sheet';
       } else {
-        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30';
+        badge.className = 'hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Demo Mode';
       }
     }
@@ -1844,6 +1906,9 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  if (!e || !e.postData || !e.postData.contents) {
+    return jsonOut_({ ok: false, error: 'doPost must be called via HTTP POST from the web app, not Run directly in editor.' });
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -2008,7 +2073,7 @@ function jsonOut_(obj) {
     }
 
     // =========================================================================
-    // 11. UTILITIES & INITIALIZATION
+    // 9. UTILITIES & INITIALIZATION
     // =========================================================================
     function escapeHtml(str) {
       return String(str || '')
@@ -2033,8 +2098,9 @@ function jsonOut_(obj) {
     document.addEventListener('DOMContentLoaded', () => {
       seedDemoData();
       initBUDropdown();
+      renderLoginPackshot();
+      updateLiveMiniPreview();
 
-      // Restore previous BO session if available
       const savedSession = localStorage.getItem('tql_logged_in_bo');
       if (savedSession) {
         try {
@@ -2052,7 +2118,6 @@ function jsonOut_(obj) {
         syncFromGoogleSheets(savedUrl);
       }
 
-      // Admin shortcut URL: append ?admin=1 to open Admin PIN prompt
       if (new URLSearchParams(window.location.search).get('admin') === '1') {
         openAdminPinModal();
       }
