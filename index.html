@@ -1523,33 +1523,29 @@
       canvas.width = W;
       canvas.height = H;
 
-      // Brotone Vet packshot color combination: rich orange gradient with yellow & deep navy accents
+      // Lighter warm Brotone Vet packshot orange/amber gradient
       const bg = ctx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, '#ea580c');
-      bg.addColorStop(0.55, '#d97706');
-      bg.addColorStop(1, '#9a3412');
+      bg.addColorStop(0, '#fdba74');
+      bg.addColorStop(0.55, '#f59e0b');
+      bg.addColorStop(1, '#fb923c');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Double yellow border frame matching the reference structure
-      ctx.strokeStyle = '#facc15';
+      // Clean double border frame with balanced margin
+      ctx.strokeStyle = '#fef08a';
       ctx.lineWidth = 8;
       ctx.strokeRect(32, 32, W - 64, H - 64);
-      ctx.strokeStyle = 'rgba(250,204,21,0.55)';
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
       ctx.lineWidth = 2;
       ctx.strokeRect(48, 48, W - 96, H - 96);
 
-      // Header matching Before_3.jpeg layout (no Brotone logo or packshot on collage)
+      // Campaign Title centered cleanly (CAMPAIGN JOURNEY removed)
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#fef08a';
-      ctx.font = '800 22px Inter, sans-serif';
-      ctx.fillText('CAMPAIGN JOURNEY', W / 2, 108);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 48px Inter, sans-serif';
+      ctx.fillText('TRUST • QUALITY • LEGACY', W / 2, 134);
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 46px Inter, sans-serif';
-      ctx.fillText('TRUST • QUALITY • LEGACY', W / 2, 166);
-
-      // 3 Photo Cards + Labels Below Each Photo (matching Before_3.jpeg)
+      // 3 Photo Cards + Labels Below Each Photo
       const slots = [
         { key: 'trust', label: 'TRUST' },
         { key: 'quality', label: 'QUALITY' },
@@ -1559,19 +1555,18 @@
       const gap = 30;
       const totalW = W - 152;
       const cardW = (totalW - gap * 2) / 3;
-      const cardH = 485;
-      const labelH = 58;
+      const cardH = 515;
+      const labelH = 60;
       const startX = 76;
-      const startY = 216;
+      const startY = 182;
 
       for (let i = 0; i < slots.length; i++) {
         const slot = slots[i];
         const x = startX + i * (cardW + gap);
         const y = startY;
 
-        // Card container with yellow border and deep packshot-navy label strip
         ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = '#facc15';
+        ctx.strokeStyle = '#fef08a';
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.roundRect(x, y, cardW, cardH + labelH, 12);
@@ -1594,21 +1589,20 @@
           }
         }
 
-        // Pillar label placed neatly below each photo card
         ctx.fillStyle = '#facc15';
         ctx.font = '900 26px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(slot.label, x + cardW / 2, y + cardH + 38);
+        ctx.fillText(slot.label, x + cardW / 2, y + cardH + 39);
       }
 
-      // Bottom Panel with only Farmer Name & Farm Name
+      // Bottom Panel sized tightly to fit the frame cleanly with minimal bottom gap
       const panelX = 76;
-      const panelY = startY + cardH + labelH + 26;
+      const panelY = startY + cardH + labelH + 24;
       const panelW = W - 152;
-      const panelH = 200;
+      const panelH = 266;
 
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-      ctx.strokeStyle = '#facc15';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = '#fef08a';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.roundRect(panelX, panelY, panelW, panelH, 14);
@@ -1617,12 +1611,12 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 72px Inter, sans-serif';
-      ctx.fillText(farmer.name || 'Farmer Name', W / 2, panelY + 86, panelW - 56);
+      ctx.font = '900 76px Inter, sans-serif';
+      ctx.fillText(farmer.name || 'Farmer Name', W / 2, panelY + 106, panelW - 56);
 
       ctx.fillStyle = '#facc15';
-      ctx.font = '800 52px Inter, sans-serif';
-      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, panelY + 156, panelW - 56);
+      ctx.font = '800 54px Inter, sans-serif';
+      ctx.fillText(farmer.farmName || 'Farm Name', W / 2, panelY + 194, panelW - 56);
     }
 
     async function buildCollageDataUrl(farmer) {
