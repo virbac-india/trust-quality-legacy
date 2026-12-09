@@ -1294,9 +1294,9 @@
         const apiUrl = getActiveApiUrl();
         if (apiUrl) {
           try {
-            await fetch(apiUrl, {
+            // Request with CORS first so we can read back the created Drive collage link
+            const syncResp = await fetch(apiUrl, {
               method: 'POST',
-              mode: 'no-cors',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({
                 action: 'uploadFarmerPhoto',
@@ -1317,8 +1317,42 @@
                 hqType: farmer.hqType
               })
             });
+            if (syncResp && syncResp.ok) {
+              const syncData = await syncResp.json();
+              if (syncData && syncData.ok) {
+                if (syncData.collageViewUrl) farmer.collageDriveUrl = syncData.collageViewUrl;
+                if (syncData.collageDownloadUrl) farmer.collageDownloadUrl = syncData.collageDownloadUrl;
+              }
+            }
           } catch (syncErr) {
-            console.error('Upload sync error:', syncErr);
+            // Fallback to no-cors if opaque/CORS preflight blocks reading JSON response
+            try {
+              await fetch(apiUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  action: 'uploadFarmerPhoto',
+                  farmerMobile: farmer.mobile,
+                  farmerName: farmer.name,
+                  farmName: farmer.farmName,
+                  pillar,
+                  photoBase64: selectedPhotoBase64,
+                  collageBase64: collageDataUrl,
+                  bu: farmer.bu,
+                  region: farmer.region,
+                  boHq: farmer.boHq,
+                  boName: farmer.boName,
+                  boEmpId: farmer.boEmpId,
+                  boEmail: farmer.boEmail,
+                  abmHq: farmer.abmHq,
+                  cfa: farmer.cfa,
+                  hqType: farmer.hqType
+                })
+              });
+            } catch (fallbackErr) {
+              console.error('Upload sync error:', fallbackErr);
+            }
           }
         }
 
@@ -1723,9 +1757,8 @@
     function shareOnWhatsApp() {
       if (!activeModalFarmer) return;
       const boName = (currentBO && currentBO.boName) || activeModalFarmer.boName || 'BO';
-      const drivePart = activeModalFarmer.collageDriveUrl
-        ? `\n${activeModalFarmer.collageDriveUrl}`
-        : '';
+      const collageLink = activeModalFarmer.collageDriveUrl || activeModalFarmer.collageDownloadUrl || '';
+      const drivePart = collageLink ? `\n${collageLink}` : '';
       const msg = encodeURIComponent(
         `Trust, Quality & Legacy with Brotone Vet - Here is your image from ${boName}${drivePart}`
       );
