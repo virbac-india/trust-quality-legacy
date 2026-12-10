@@ -1081,25 +1081,31 @@
       return String(val || '').trim().toLowerCase();
     }
 
-    // Maps Quality & Legacy by RCL Number 1st, and Mobile Number 2nd.
-    // Returns null for Trust so 1st-time Trust uploads always start a new entry.
-    function findExistingHQFarmerForPillar(pillar, rclVal, mobileVal) {
-      if (pillar === 'trust') return null;
+    function findHQFarmerByRclOrMobile(rclVal, mobileVal) {
       const myFarmers = getMyHQFarmers();
       const normRcl = normalizeRcl(rclVal);
       const digits = String(mobileVal || '').replace(/\D/g, '').slice(0, 10);
 
+      // Priority 1: Match by RCL Number whenever RCL Number is entered
       if (normRcl) {
         const byRcl = myFarmers.find(f => normalizeRcl(f.rclNumber) === normRcl);
-        if (byRcl) return byRcl;
+        if (byRcl) return { farmer: byRcl, matchedBy: 'rcl' };
       }
 
+      // Priority 2: Match by 10-digit Mobile Number if RCL didn't match
       if (digits.length === 10) {
-        const byMobile = myFarmers.find(f => String(f.mobile || '').trim() === digits);
-        if (byMobile) return byMobile;
+        const byMobile = myFarmers.find(f => String(f.mobile || '').replace(/\D/g, '').slice(0, 10) === digits);
+        if (byMobile) return { farmer: byMobile, matchedBy: 'mobile' };
       }
 
-      return null;
+      return { farmer: null, matchedBy: null };
+    }
+
+    // Maps Quality & Legacy by RCL Number 1st, and Mobile Number 2nd.
+    // Returns null for Trust so 1st-time Trust uploads always start a new entry.
+    function findExistingHQFarmerForPillar(pillar, rclVal, mobileVal) {
+      if (pillar === 'trust') return null;
+      return findHQFarmerByRclOrMobile(rclVal, mobileVal).farmer;
     }
 
     function getSelectedPillar() {
@@ -1130,14 +1136,44 @@
     }
 
     function handleFarmerLookup() {
-      const rclVal = (document.getElementById('rcl-number')?.value || '').trim();
-      const digits = (document.getElementById('farmer-mobile')?.value || '').replace(/\D/g, '').slice(0, 10);
+      const rclInput = document.getElementById('rcl-number');
+      const mobileInput = document.getElementById('farmer-mobile');
+      const nameInput = document.getElementById('farmer-name');
+      const farmInput = document.getElementById('farm-name');
+      const rclVal = (rclInput?.value || '').trim();
+      const digits = (mobileInput?.value || '').replace(/\D/g, '').slice(0, 10);
       const pillar = getSelectedPillar();
       const statusEl = document.getElementById('lookup-status');
 
+      const { farmer: match, matchedBy } = findHQFarmerByRclOrMobile(rclVal, digits);
+
+      if (match) {
+        // Always sync saved RCL & Mobile onto the inputs when a record is found
+        if (match.rclNumber && rclInput.value.trim() !== match.rclNumber) {
+          rclInput.value = match.rclNumber;
+        }
+        if (match.mobile && mobileInput.value.trim() !== match.mobile) {
+          mobileInput.value = match.mobile;
+        }
+        if (match.name && !nameInput.value.trim()) {
+          nameInput.value = match.name;
+        } else if (match.name && matchedBy === 'rcl') {
+          nameInput.value = match.name;
+        }
+        if (match.farmName && !farmInput.value.trim()) {
+          farmInput.value = match.farmName;
+        } else if (match.farmName && matchedBy === 'rcl') {
+          farmInput.value = match.farmName;
+        }
+      }
+
       if (pillar === 'trust') {
-        statusEl.textContent = '';
-        statusEl.className = 'text-xs font-medium text-slate-400 mt-1';
+        statusEl.textContent = match
+          ? `Found saved record via ${matchedBy === 'rcl' ? 'RCL Number' : 'Mobile Number'} — Trust starts a new entry`
+          : '';
+        statusEl.className = match
+          ? 'text-xs font-semibold text-brand-700 mt-1'
+          : 'text-xs font-medium text-slate-400 mt-1';
         updateLiveMiniPreview();
         return;
       }
@@ -1149,25 +1185,9 @@
         return;
       }
 
-      const normRcl = normalizeRcl(rclVal);
-      const myFarmers = getMyHQFarmers();
-      const byRcl = normRcl ? myFarmers.find(f => normalizeRcl(f.rclNumber) === normRcl) : null;
-      const byMobile = (!byRcl && digits.length === 10)
-        ? myFarmers.find(f => String(f.mobile || '').trim() === digits)
-        : null;
-      const match = byRcl || byMobile;
-
       if (match) {
-        if (match.rclNumber && !document.getElementById('rcl-number').value.trim()) {
-          document.getElementById('rcl-number').value = match.rclNumber;
-        }
-        if (match.mobile && !document.getElementById('farmer-mobile').value.trim()) {
-          document.getElementById('farmer-mobile').value = match.mobile;
-        }
-        if (match.name) document.getElementById('farmer-name').value = match.name;
-        if (match.farmName) document.getElementById('farm-name').value = match.farmName;
         const count = ['trust', 'quality', 'legacy'].filter(k => Boolean(match.photos && match.photos[k])).length;
-        const matchedVia = byRcl ? 'RCL Number' : 'Mobile Number';
+        const matchedVia = matchedBy === 'rcl' ? 'RCL Number' : 'Mobile Number';
         statusEl.textContent = `✓ Mapped via ${matchedVia} (${count}/3 photos uploaded)`;
         statusEl.className = 'text-xs font-bold text-emerald-700 mt-1';
       } else {
@@ -1248,7 +1268,9 @@
       document.getElementById('mini-farmer-name').textContent = name;
       document.getElementById('mini-farm-name').textContent = farmName;
 
-      const existing = findExistingHQFarmerForPillar(activePillar, rclVal, mobile);
+      // Match saved HQ farmer by RCL Number first, then Mobile Number so existing photos show in preview
+      const { farmer: existing } = findHQFarmerByRclOrMobile(rclVal, mobile);
+
       const previewPhotos = {
         trust: (existing && existing.photos && existing.photos.trust) || null,
         quality: (existing && existing.photos && existing.photos.quality) || null,
@@ -2083,7 +2105,7 @@ function readBOs_(ss) {
 
 function saveFarmerPhoto_(ss, p) {
   const sh = getOrCreateSheet_(ss, 'Farmer_Master', [
-    'Farmer Mobile', 'Farmer Name', 'BU Unit', 'Region', 'BO HQ Name', 'BO Name', 'BO Emp ID', 'BO Email',
+    'RCL Number', 'Farmer Mobile', 'Farmer Name', 'Farm Name', 'BU Unit', 'Region', 'BO HQ Name', 'BO Name', 'BO Emp ID', 'BO Email',
     'ABM HQ Name', 'CFA', 'HQ Type', 'Trust Photo URL', 'Quality Photo URL', 'Legacy Photo URL',
     'Status', 'Collage View Link', 'Collage Download Link', 'Last Updated'
   ]);
@@ -2100,33 +2122,53 @@ function saveFarmerPhoto_(ss, p) {
   }
 
   const data = sh.getDataRange().getValues();
+  const targetRcl = String(p.rclNumber || '').trim().toLowerCase();
+  const targetMobile = String(p.farmerMobile || '').trim();
   let rowIdx = -1;
-  for (let i = 1; i < data.length; i++) {
-    if (String(data[i][0]).trim() === String(p.farmerMobile).trim()) {
-      rowIdx = i + 1;
-      break;
+
+  if (p.pillar !== 'trust') {
+    if (targetRcl) {
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][0] || '').trim().toLowerCase() === targetRcl) {
+          rowIdx = i + 1;
+          break;
+        }
+      }
+    }
+    if (rowIdx === -1 && targetMobile) {
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][1] || '').trim() === targetMobile) {
+          rowIdx = i + 1;
+          break;
+        }
+      }
     }
   }
 
   if (rowIdx === -1) {
     sh.appendRow([
-      p.farmerMobile, p.farmerName, p.bu, p.region, p.boHq, p.boName, p.boEmpId, p.boEmail,
+      p.rclNumber || '', p.farmerMobile, p.farmerName, p.farmName || '', p.bu, p.region, p.boHq, p.boName, p.boEmpId, p.boEmail,
       p.abmHq, p.cfa, p.hqType, '', '', '', 'In Progress', '', '', new Date()
     ]);
     rowIdx = sh.getLastRow();
+  } else {
+    if (p.rclNumber) sh.getRange(rowIdx, 1).setValue(p.rclNumber);
+    if (p.farmerMobile) sh.getRange(rowIdx, 2).setValue(p.farmerMobile);
+    if (p.farmerName) sh.getRange(rowIdx, 3).setValue(p.farmerName);
+    if (p.farmName) sh.getRange(rowIdx, 4).setValue(p.farmName);
   }
 
-  const colMap = { trust: 12, quality: 13, legacy: 14 };
+  const colMap = { trust: 14, quality: 15, legacy: 16 };
   if (colMap[p.pillar]) sh.getRange(rowIdx, colMap[p.pillar]).setValue(photoUrl);
 
   const row = sh.getRange(rowIdx, 1, 1, 17).getValues()[0];
-  const count = [row[11], row[12], row[13]].filter(Boolean).length;
-  sh.getRange(rowIdx, 15).setValue(count === 3 ? 'Completed' : count + '/3 Uploaded');
+  const count = [row[13], row[14], row[15]].filter(Boolean).length;
+  sh.getRange(rowIdx, 17).setValue(count === 3 ? 'Completed' : count + '/3 Uploaded');
   if (collageViewUrl) {
-    sh.getRange(rowIdx, 16).setValue(collageViewUrl);
-    sh.getRange(rowIdx, 17).setValue(collageDownloadUrl);
+    sh.getRange(rowIdx, 18).setValue(collageViewUrl);
+    sh.getRange(rowIdx, 19).setValue(collageDownloadUrl);
   }
-  sh.getRange(rowIdx, 18).setValue(new Date());
+  sh.getRange(rowIdx, 20).setValue(new Date());
 
   return { ok: true, photoUrl: photoUrl, collageViewUrl: collageViewUrl, collageDownloadUrl: collageDownloadUrl };
 }
@@ -2135,12 +2177,13 @@ function readFarmers_(ss) {
   const sh = ss.getSheetByName('Farmer_Master');
   if (!sh) return [];
   const rows = sh.getDataRange().getValues();
-  return rows.slice(1).filter(r => r[0]).map(r => ({
-    mobile: String(r[0]), name: String(r[1]), bu: String(r[2]), region: String(r[3]),
-    boHq: String(r[4]), boName: String(r[5]), boEmpId: String(r[6]), boEmail: String(r[7]),
-    abmHq: String(r[8]), cfa: String(r[9]), hqType: String(r[10]),
-    photos: { trust: r[11] || null, quality: r[12] || null, legacy: r[13] || null },
-    collageDriveUrl: r[15] || '', collageDownloadUrl: r[16] || ''
+  return rows.slice(1).filter(r => r[1] || r[0]).map(r => ({
+    rclNumber: String(r[0] || ''), mobile: String(r[1] || ''), name: String(r[2] || ''), farmName: String(r[3] || ''),
+    bu: String(r[4] || ''), region: String(r[5] || ''), boHq: String(r[6] || ''), boName: String(r[7] || ''),
+    boEmpId: String(r[8] || ''), boEmail: String(r[9] || ''), abmHq: String(r[10] || ''), cfa: String(r[11] || ''),
+    hqType: String(r[12] || ''),
+    photos: { trust: r[13] || null, quality: r[14] || null, legacy: r[15] || null },
+    collageDriveUrl: r[17] || '', collageDownloadUrl: r[18] || ''
   }));
 }
 
