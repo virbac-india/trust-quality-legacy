@@ -2105,10 +2105,17 @@ function readBOs_(ss) {
 
 function saveFarmerPhoto_(ss, p) {
   const sh = getOrCreateSheet_(ss, 'Farmer_Master', [
-    'RCL Number', 'Farmer Mobile', 'Farmer Name', 'Farm Name', 'BU Unit', 'Region', 'BO HQ Name', 'BO Name', 'BO Emp ID', 'BO Email',
+    'RCL Number', 'Farmer Mobile', 'Farmer Name', 'BU Unit', 'Region', 'BO HQ Name', 'BO Name', 'BO Emp ID', 'BO Email',
     'ABM HQ Name', 'CFA', 'HQ Type', 'Trust Photo URL', 'Quality Photo URL', 'Legacy Photo URL',
     'Status', 'Collage View Link', 'Collage Download Link', 'Last Updated'
   ]);
+
+  // Ensure existing Farmer_Master sheet automatically gets 'RCL Number' in Column A if it started with 'Farmer Mobile'
+  const firstHeader = String(sh.getRange(1, 1).getValue() || '').trim();
+  if (firstHeader === 'Farmer Mobile') {
+    sh.insertColumnBefore(1);
+    sh.getRange(1, 1).setValue('RCL Number');
+  }
 
   const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
   const photoUrl = saveBase64Image_(folder, p.photoBase64, p.farmerName + '_' + p.farmerMobile + '_' + p.pillar + '.jpg');
@@ -2120,6 +2127,89 @@ function saveFarmerPhoto_(ss, p) {
     collageViewUrl = 'https://drive.google.com/file/d/' + cFile.getId() + '/view?usp=sharing';
     collageDownloadUrl = 'https://drive.google.com/uc?export=download&id=' + cFile.getId();
   }
+
+  const rclVal = String(p.rclNumber || '').trim();
+  const normRcl = rclVal.toLowerCase();
+  const mobileVal = String(p.farmerMobile || '').trim();
+  const isTrust = String(p.pillar || '').toLowerCase() === 'trust';
+
+  const data = sh.getDataRange().getValues();
+  let rowIdx = -1;
+
+  // 1st-time Trust uploads start a new entry; Quality & Legacy map by RCL Number 1st, then Mobile 2nd
+  if (!isTrust) {
+    if (normRcl) {
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][0] || '').trim().toLowerCase() === normRcl) {
+          rowIdx = i + 1;
+          break;
+        }
+      }
+    }
+    if (rowIdx === -1 && mobileVal) {
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][1] || '').trim() === mobileVal) {
+          rowIdx = i + 1;
+          break;
+        }
+      }
+    }
+  }
+
+  if (rowIdx === -1) {
+    sh.appendRow([
+      rclVal, mobileVal, p.farmerName, p.bu, p.region, p.boHq, p.boName, p.boEmpId, p.boEmail,
+      p.abmHq, p.cfa, p.hqType, '', '', '', 'In Progress', '', '', new Date()
+    ]);
+    rowIdx = sh.getLastRow();
+  } else {
+    if (rclVal) sh.getRange(rowIdx, 1).setValue(rclVal);
+    if (mobileVal) sh.getRange(rowIdx, 2).setValue(mobileVal);
+  }
+
+  const colMap = { trust: 13, quality: 14, legacy: 15 };
+  if (colMap[p.pillar]) sh.getRange(rowIdx, colMap[p.pillar]).setValue(photoUrl);
+
+  const row = sh.getRange(rowIdx, 1, 1, 18).getValues()[0];
+  const count = [row[12], row[13], row[14]].filter(Boolean).length;
+  sh.getRange(rowIdx, 16).setValue(count === 3 ? 'Completed' : count + '/3 Uploaded');
+  if (collageViewUrl) {
+    sh.getRange(rowIdx, 17).setValue(collageViewUrl);
+    sh.getRange(rowIdx, 18).setValue(collageDownloadUrl);
+  }
+  sh.getRange(rowIdx, 19).setValue(new Date());
+
+  return { ok: true, photoUrl: photoUrl, collageViewUrl: collageViewUrl, collageDownloadUrl: collageDownloadUrl };
+}
+
+function readFarmers_(ss) {
+  const sh = ss.getSheetByName('Farmer_Master');
+  if (!sh) return [];
+  const rows = sh.getDataRange().getValues();
+  if (rows.length <= 1) return [];
+  const hasRclCol = String(rows[0][0] || '').trim().toLowerCase() === 'rcl number';
+
+  return rows.slice(1).filter(r => (hasRclCol ? (r[0] || r[1]) : r[0])).map(r => {
+    if (hasRclCol) {
+      return {
+        rclNumber: String(r[0] || ''), mobile: String(r[1] || ''), name: String(r[2] || ''),
+        bu: String(r[3] || ''), region: String(r[4] || ''), boHq: String(r[5] || ''),
+        boName: String(r[6] || ''), boEmpId: String(r[7] || ''), boEmail: String(r[8] || ''),
+        abmHq: String(r[9] || ''), cfa: String(r[10] || ''), hqType: String(r[11] || ''),
+        photos: { trust: r[12] || null, quality: r[13] || null, legacy: r[14] || null },
+        collageDriveUrl: r[16] || '', collageDownloadUrl: r[17] || ''
+      };
+    }
+    return {
+      rclNumber: '', mobile: String(r[0] || ''), name: String(r[1] || ''),
+      bu: String(r[2] || ''), region: String(r[3] || ''), boHq: String(r[4] || ''),
+      boName: String(r[5] || ''), boEmpId: String(r[6] || ''), boEmail: String(r[7] || ''),
+      abmHq: String(r[8] || ''), cfa: String(r[9] || ''), hqType: String(r[10] || ''),
+      photos: { trust: r[11] || null, quality: r[12] || null, legacy: r[13] || null },
+      collageDriveUrl: r[15] || '', collageDownloadUrl: r[16] || ''
+    };
+  });
+}
 
   const data = sh.getDataRange().getValues();
   const targetRcl = String(p.rclNumber || '').trim().toLowerCase();
