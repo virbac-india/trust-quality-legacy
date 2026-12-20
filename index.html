@@ -529,7 +529,7 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row gap-3">
-          <input id="search-input" type="text" oninput="renderFarmerList()" placeholder="Search by farmer name or 10-digit mobile..." class="flex-1 min-h-[44px] rounded-xl border border-slate-300 px-3.5 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+          <input id="search-input" type="text" oninput="renderFarmerList()" placeholder="Search by farmer name, RCL, or 10-digit mobile..." class="flex-1 min-h-[44px] rounded-xl border border-slate-300 px-3.5 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
           <select id="filter-status" onchange="renderFarmerList()" class="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-base sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-600">
             <option value="all">All HQ Farmers</option>
             <option value="completed">Collage Ready (3/3)</option>
@@ -1054,7 +1054,7 @@
         try {
           await fetch(apiUrl, {
             method: 'POST',
-            mode: 'no-cors',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'registerBO', ...profile })
           });
@@ -1086,13 +1086,11 @@
       const normRcl = normalizeRcl(rclVal);
       const digits = String(mobileVal || '').replace(/\D/g, '').slice(0, 10);
 
-      // Priority 1: Match by RCL Number whenever RCL Number is entered
       if (normRcl) {
         const byRcl = myFarmers.find(f => normalizeRcl(f.rclNumber) === normRcl);
         if (byRcl) return { farmer: byRcl, matchedBy: 'rcl' };
       }
 
-      // Priority 2: Match by 10-digit Mobile Number if RCL didn't match
       if (digits.length === 10) {
         const byMobile = myFarmers.find(f => String(f.mobile || '').replace(/\D/g, '').slice(0, 10) === digits);
         if (byMobile) return { farmer: byMobile, matchedBy: 'mobile' };
@@ -1101,8 +1099,6 @@
       return { farmer: null, matchedBy: null };
     }
 
-    // Maps Quality & Legacy by RCL Number 1st, and Mobile Number 2nd.
-    // Returns null for Trust so 1st-time Trust uploads always start a new entry.
     function findExistingHQFarmerForPillar(pillar, rclVal, mobileVal) {
       if (pillar === 'trust') return null;
       return findHQFarmerByRclOrMobile(rclVal, mobileVal).farmer;
@@ -1148,21 +1144,16 @@
       const { farmer: match, matchedBy } = findHQFarmerByRclOrMobile(rclVal, digits);
 
       if (match) {
-        // Always sync saved RCL & Mobile onto the inputs when a record is found
         if (match.rclNumber && rclInput.value.trim() !== match.rclNumber) {
           rclInput.value = match.rclNumber;
         }
         if (match.mobile && mobileInput.value.trim() !== match.mobile) {
           mobileInput.value = match.mobile;
         }
-        if (match.name && !nameInput.value.trim()) {
-          nameInput.value = match.name;
-        } else if (match.name && matchedBy === 'rcl') {
+        if (match.name && (!nameInput.value.trim() || matchedBy === 'rcl')) {
           nameInput.value = match.name;
         }
-        if (match.farmName && !farmInput.value.trim()) {
-          farmInput.value = match.farmName;
-        } else if (match.farmName && matchedBy === 'rcl') {
+        if (match.farmName && (!farmInput.value.trim() || matchedBy === 'rcl')) {
           farmInput.value = match.farmName;
         }
       }
@@ -1268,7 +1259,6 @@
       document.getElementById('mini-farmer-name').textContent = name;
       document.getElementById('mini-farm-name').textContent = farmName;
 
-      // Match saved HQ farmer by RCL Number first, then Mobile Number so existing photos show in preview
       const { farmer: existing } = findHQFarmerByRclOrMobile(rclVal, mobile);
 
       const previewPhotos = {
@@ -1354,7 +1344,6 @@
       btn.innerHTML = '<span>⏳ Saving &amp; Mapping Photo...</span>';
 
       try {
-        // Trust always creates a new entry; Quality & Legacy map by RCL 1st, then Mobile 2nd
         let farmer = findExistingHQFarmerForPillar(pillar, rclNumber, mobile);
         if (!farmer) {
           farmer = {
@@ -1389,11 +1378,12 @@
         const collageDataUrl = isComplete ? await buildCollageDataUrl(farmer) : '';
 
         const apiUrl = getActiveApiUrl();
+        let syncedToSheet = false;
         if (apiUrl) {
           try {
-            // Request with CORS first so we can read back the created Drive collage link
             const syncResp = await fetch(apiUrl, {
               method: 'POST',
+              redirect: 'follow',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({
                 action: 'uploadFarmerPhoto',
@@ -1418,40 +1408,13 @@
             if (syncResp && syncResp.ok) {
               const syncData = await syncResp.json();
               if (syncData && syncData.ok) {
+                syncedToSheet = true;
                 if (syncData.collageViewUrl) farmer.collageDriveUrl = syncData.collageViewUrl;
                 if (syncData.collageDownloadUrl) farmer.collageDownloadUrl = syncData.collageDownloadUrl;
               }
             }
           } catch (syncErr) {
-            // Fallback to no-cors if opaque/CORS preflight blocks reading JSON response
-            try {
-              await fetch(apiUrl, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                  action: 'uploadFarmerPhoto',
-                  rclNumber: farmer.rclNumber,
-                  farmerMobile: farmer.mobile,
-                  farmerName: farmer.name,
-                  farmName: farmer.farmName,
-                  pillar,
-                  photoBase64: selectedPhotoBase64,
-                  collageBase64: collageDataUrl,
-                  bu: farmer.bu,
-                  region: farmer.region,
-                  boHq: farmer.boHq,
-                  boName: farmer.boName,
-                  boEmpId: farmer.boEmpId,
-                  boEmail: farmer.boEmail,
-                  abmHq: farmer.abmHq,
-                  cfa: farmer.cfa,
-                  hqType: farmer.hqType
-                })
-              });
-            } catch (fallbackErr) {
-              console.error('Upload sync error:', fallbackErr);
-            }
+            console.error('Upload sync error:', syncErr);
           }
         }
 
@@ -1464,7 +1427,12 @@
           await openCollageModal(farmer.mobile);
         } else {
           const count = ['trust', 'quality', 'legacy'].filter(k => Boolean(farmer.photos[k])).length;
-          showToast(`${pillar.toUpperCase()} photo saved (${count}/3 for ${farmer.name}).`, '✅');
+          showToast(
+            syncedToSheet
+              ? `${pillar.toUpperCase()} photo saved & synced (${count}/3 for ${farmer.name}).`
+              : `${pillar.toUpperCase()} photo saved locally (${count}/3). Check Apps Script deployment if sheet did not update.`,
+            syncedToSheet ? '✅' : '⚠️'
+          );
         }
       } finally {
         btn.disabled = false;
@@ -1504,7 +1472,7 @@
         if (statusFilter === 'completed' && !isDone) return false;
         if (statusFilter === 'in-progress' && isDone) return false;
         if (query) {
-          const hay = `${f.name || ''} ${f.farmName || ''} ${f.mobile || ''}`.toLowerCase();
+          const hay = `${f.rclNumber || ''} ${f.name || ''} ${f.farmName || ''} ${f.mobile || ''}`.toLowerCase();
           if (!hay.includes(query)) return false;
         }
         return true;
@@ -1538,7 +1506,7 @@
                 <div class="min-w-0">
                   <h4 class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(f.name)}</h4>
                   <p class="text-xs font-semibold text-brand-700 truncate">${escapeHtml(f.farmName || 'Farm Name')}</p>
-                  <p class="text-[11px] text-slate-500 mt-0.5">📱 ${escapeHtml(f.mobile)} • ${escapeHtml(f.boHq)}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${f.rclNumber ? `RCL: ${escapeHtml(f.rclNumber)} • ` : ''}📱 ${escapeHtml(f.mobile)} • ${escapeHtml(f.boHq)}</p>
                 </div>
                 <span class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${isReady ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                   ${isReady ? '✓ Ready (3/3)' : `${doneCount}/3 Photos`}
@@ -1652,23 +1620,6 @@
       ctx.restore();
     }
 
-    // Draws the official Virbac full-blue logo with crisp white wordmark directly on canvas
-    // so it renders reliably in downloaded PNGs even if external SVG/image CORS blocks canvas export.
-    function drawOfficialVirbacLogo(ctx, x, y, boxW, boxH) {
-      ctx.save();
-      ctx.fillStyle = '#004996';
-      ctx.fillRect(x, y, boxW, boxH);
-
-      // Crisp white Virbac wordmark typography matching the official logo
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const fontSize = Math.round(boxH * 0.56);
-      ctx.font = `italic 800 ${fontSize}px Georgia, "Times New Roman", serif`;
-      ctx.fillText('Virbac', x + boxW * 0.5, y + boxH * 0.54, boxW * 0.86);
-      ctx.restore();
-    }
-
     function renderLoginPackshot() {
       const packCanvas = document.getElementById('brotone-pack-canvas');
       if (!packCanvas) return;
@@ -1684,7 +1635,6 @@
       canvas.width = W;
       canvas.height = H;
 
-      // Deep cyan-blue texture matching the Live Frame Preview
       const bg = ctx.createLinearGradient(0, 0, W, H);
       bg.addColorStop(0, '#082f49');
       bg.addColorStop(0.5, '#0c4a6e');
@@ -1692,21 +1642,18 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle radial highlight texture
       const glow = ctx.createRadialGradient(W * 0.5, H * 0.45, 50, W * 0.5, H * 0.45, 560);
       glow.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
       glow.addColorStop(1, 'rgba(8, 47, 73, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, W, H);
 
-      // Gold border matching the Live Frame Preview
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.roundRect(22, 22, W - 44, H - 44, 24);
       ctx.stroke();
 
-      // Top-Center Campaign Title (Virbac logo removed from final collage)
       const headerTop = 44;
       const headerH = 68;
       const headerCenterY = headerTop + headerH / 2;
@@ -1717,7 +1664,6 @@
       ctx.fillText('TRUST, QUALITY & LEGACY', W / 2, headerCenterY, W - 120);
       ctx.textBaseline = 'alphabetic';
 
-      // Subtle divider line below top-center header matching Live Frame Preview
       const dividerY = headerTop + headerH + 14;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.lineWidth = 2;
@@ -1726,7 +1672,6 @@
       ctx.lineTo(W - 56, dividerY);
       ctx.stroke();
 
-      // Reserve compact, evenly spaced bottom band for Farmer Name & Farm Name so photos stretch down
       const bottomBandH = 142;
       const gapAboveBottom = 18;
       const startX = 56;
@@ -1734,7 +1679,6 @@
       const bottomLineY = H - 36 - bottomBandH;
       const availableCardsH = Math.max(360, bottomLineY - gapAboveBottom - startY);
 
-      // 3 Photo Cards stretched down cleanly
       const slots = [
         { key: 'trust', label: 'TRUST' },
         { key: 'quality', label: 'QUALITY' },
@@ -1774,7 +1718,6 @@
           }
         }
 
-        // Bottom strip inside each card matching Live Frame Preview
         ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
         ctx.fillRect(x + 2, y + photoH, cardW - 4, footerH - 2);
 
@@ -1784,7 +1727,6 @@
         ctx.fillText(slot.label, x + cardW / 2, y + photoH + 29);
       }
 
-      // Subtle divider line above Farmer Name & Farm Name
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1792,7 +1734,6 @@
       ctx.lineTo(W - 56, bottomLineY);
       ctx.stroke();
 
-      // Equal vertical spacing for Farmer Name & Farm Name with minimal blank space below
       const nameAreaTop = bottomLineY + 14;
       const nameAreaBottom = H - 34;
       const nameAreaMid = (nameAreaTop + nameAreaBottom) / 2;
@@ -1951,7 +1892,6 @@
     }
 
     function updateConnectionBadge(isLive) {
-      // Demo Mode badge removed per request
       void isLive;
     }
 
@@ -2008,9 +1948,9 @@
     }
 
     function getCodeGsTemplate() {
-      return `// ==================== TRUST, QUALITY & LEGACY — Code.gs (v2) ====================
+      return `// ==================== TRUST, QUALITY & LEGACY — Code.gs (v3) ====================
 // Paste into Extensions > Apps Script inside your Google Sheet
-// Tabs used: HierarchyMapping (existing), BO_Registrations (auto-created), Farmer_Master (auto-created)
+// Tabs used: HierarchyMapping (existing), BO_Registrations (auto-created), Farmer_Master (existing/auto-created)
 
 const DRIVE_FOLDER_ID = '1uXTpSiWmISU6rhbT0465JiKIttljTKDG';
 
@@ -2046,6 +1986,10 @@ function doPost(e) {
     if (payload.action === 'uploadFarmerPhoto') {
       const result = saveFarmerPhoto_(ss, payload);
       return jsonOut_(result);
+    }
+    if (payload.action === 'syncRcl') {
+      const updated = backfillRclInSheet_(ss, payload);
+      return jsonOut_({ ok: true, updated: updated });
     }
     return jsonOut_({ ok: false, error: 'Unknown action' });
   } finally {
@@ -2085,7 +2029,7 @@ function getOrCreateSheet_(ss, name, headers) {
   return sh;
 }
 
-function getFarmerMasterSheet_(ss) {
+function ensureFarmerMasterSheet_(ss) {
   let sh = ss.getSheetByName('Farmer_Master');
   if (!sh) {
     sh = ss.insertSheet('Farmer_Master');
@@ -2094,14 +2038,12 @@ function getFarmerMasterSheet_(ss) {
   }
   const lastCol = Math.max(sh.getLastColumn(), 1);
   const firstRow = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
-  if (firstRow.indexOf('RCL Number') === -1) {
-    // Keep existing Farmer_Master intact and create a clean v2 tab starting with RCL Number
-    let v2 = ss.getSheetByName('Farmer_Master_RCL');
-    if (!v2) {
-      v2 = ss.insertSheet('Farmer_Master_RCL');
-      v2.appendRow(FARMER_MASTER_HEADERS);
-    }
-    return v2;
+  const h0 = (firstRow[0] || '').toLowerCase();
+  if (h0 === 'farmer mobile') {
+    sh.insertColumnBefore(1);
+    sh.getRange(1, 1).setValue('RCL Number');
+  } else if (firstRow.indexOf('RCL Number') === -1) {
+    sh.getRange(1, 1).setValue('RCL Number');
   }
   return sh;
 }
@@ -2111,7 +2053,7 @@ function buildHeaderIndexMap_(sh) {
   const headers = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
   const map = {};
   headers.forEach((h, idx) => {
-    if (h) map[h] = idx + 1; // 1-based column index
+    if (h) map[h] = idx + 1;
   });
   return map;
 }
@@ -2143,12 +2085,13 @@ function readBOs_(ss) {
 }
 
 function saveFarmerPhoto_(ss, p) {
-  const sh = getFarmerMasterSheet_(ss);
+  const sh = ensureFarmerMasterSheet_(ss);
   const colMapIdx = buildHeaderIndexMap_(sh);
+  const hasFarmCol = Boolean(colMapIdx['Farm Name']);
 
   const rclVal = String(p.rclNumber || '').trim();
   const rclNorm = rclVal.toLowerCase();
-  const mobileVal = String(p.farmerMobile || '').replace(/\D/g, '');
+  const mobileVal = String(p.farmerMobile || '').replace(/\\D/g, '');
   const pillar = String(p.pillar || 'trust').trim().toLowerCase();
 
   const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
@@ -2168,7 +2111,6 @@ function saveFarmerPhoto_(ss, p) {
   const mobileCol0 = (colMapIdx['Farmer Mobile'] || 2) - 1;
   let rowIdx = -1;
 
-  // Trust upload starts a new entry; Quality & Legacy map by RCL Number 1st, then Mobile 2nd
   if (pillar !== 'trust') {
     if (rclNorm) {
       for (let i = 1; i < data.length; i++) {
@@ -2180,7 +2122,7 @@ function saveFarmerPhoto_(ss, p) {
     }
     if (rowIdx === -1 && mobileVal) {
       for (let i = 1; i < data.length; i++) {
-        if (String(data[i][mobileCol0] || '').replace(/\D/g, '') === mobileVal) {
+        if (String(data[i][mobileCol0] || '').replace(/\\D/g, '') === mobileVal) {
           rowIdx = i + 1;
           break;
         }
@@ -2189,12 +2131,20 @@ function saveFarmerPhoto_(ss, p) {
   }
 
   if (rowIdx === -1) {
-    sh.appendRow([
-      rclVal, mobileVal, p.farmerName || '', p.farmName || '',
-      p.bu || '', p.region || '', p.boHq || '', p.boName || '', p.boEmpId || '', p.boEmail || '',
-      p.abmHq || '', p.cfa || '', p.hqType || '',
-      '', '', '', 'In Progress', '', '', new Date()
-    ]);
+    const newRow = hasFarmCol
+      ? [
+          rclVal, mobileVal, p.farmerName || '', p.farmName || '',
+          p.bu || '', p.region || '', p.boHq || '', p.boName || '', p.boEmpId || '', p.boEmail || '',
+          p.abmHq || '', p.cfa || '', p.hqType || '',
+          '', '', '', 'In Progress', '', '', new Date()
+        ]
+      : [
+          rclVal, mobileVal, p.farmerName || '',
+          p.bu || '', p.region || '', p.boHq || '', p.boName || '', p.boEmpId || '', p.boEmail || '',
+          p.abmHq || '', p.cfa || '', p.hqType || '',
+          '', '', '', 'In Progress', '', '', new Date()
+        ];
+    sh.appendRow(newRow);
     rowIdx = sh.getLastRow();
   } else {
     if (rclVal && colMapIdx['RCL Number']) sh.getRange(rowIdx, colMapIdx['RCL Number']).setValue(rclVal);
@@ -2232,8 +2182,29 @@ function saveFarmerPhoto_(ss, p) {
   return { ok: true, photoUrl: photoUrl, collageViewUrl: collageViewUrl, collageDownloadUrl: collageDownloadUrl };
 }
 
+function backfillRclInSheet_(ss, p) {
+  const sh = ensureFarmerMasterSheet_(ss);
+  const colMapIdx = buildHeaderIndexMap_(sh);
+  const rclCol = colMapIdx['RCL Number'];
+  const mobileCol0 = (colMapIdx['Farmer Mobile'] || 2) - 1;
+  const rclVal = String(p.rclNumber || '').trim();
+  const mobileVal = String(p.farmerMobile || '').replace(/\\D/g, '');
+  if (!rclCol || !rclVal || !mobileVal) return 0;
+
+  const data = sh.getDataRange().getValues();
+  let updated = 0;
+  for (let i = 1; i < data.length; i++) {
+    const rowMobile = String(data[i][mobileCol0] || '').replace(/\\D/g, '');
+    if (rowMobile === mobileVal && !String(data[i][rclCol - 1] || '').trim()) {
+      sh.getRange(i + 1, rclCol).setValue(rclVal);
+      updated++;
+    }
+  }
+  return updated;
+}
+
 function readFarmers_(ss) {
-  const sh = ss.getSheetByName('Farmer_Master_RCL') || ss.getSheetByName('Farmer_Master');
+  const sh = ss.getSheetByName('Farmer_Master');
   if (!sh) return [];
   const rows = sh.getDataRange().getValues();
   if (rows.length <= 1) return [];
@@ -2244,32 +2215,35 @@ function readFarmers_(ss) {
     return found >= 0 ? found : fallback;
   };
 
-  const cRcl = idx('RCL Number', 0);
-  const cMobile = idx('Farmer Mobile', 1);
-  const cName = idx('Farmer Name', 2);
-  const cFarm = idx('Farm Name', 3);
-  const cBu = idx('BU Unit', 4);
-  const cRegion = idx('Region', 5);
-  const cHq = idx('BO HQ Name', 6);
-  const cBoName = idx('BO Name', 7);
-  const cEmpId = idx('BO Emp ID', 8);
-  const cEmail = idx('BO Email', 9);
-  const cAbm = idx('ABM HQ Name', 10);
-  const cCfa = idx('CFA', 11);
-  const cHqType = idx('HQ Type', 12);
-  const cTrust = idx('Trust Photo URL', 13);
-  const cQual = idx('Quality Photo URL', 14);
-  const cLeg = idx('Legacy Photo URL', 15);
-  const cView = idx('Collage View Link', 17);
-  const cDl = idx('Collage Download Link', 18);
+  const hasRcl = headers.indexOf('RCL Number') !== -1;
+  const hasFarm = headers.indexOf('Farm Name') !== -1;
+
+  const cRcl = hasRcl ? idx('RCL Number', 0) : -1;
+  const cMobile = hasRcl ? idx('Farmer Mobile', 1) : idx('Farmer Mobile', 0);
+  const cName = hasRcl ? idx('Farmer Name', 2) : idx('Farmer Name', 1);
+  const cFarm = hasFarm ? idx('Farm Name', 3) : -1;
+  const cBu = idx('BU Unit', hasRcl ? (hasFarm ? 4 : 3) : 2);
+  const cRegion = idx('Region', hasRcl ? (hasFarm ? 5 : 4) : 3);
+  const cHq = idx('BO HQ Name', hasRcl ? (hasFarm ? 6 : 5) : 4);
+  const cBoName = idx('BO Name', hasRcl ? (hasFarm ? 7 : 6) : 5);
+  const cEmpId = idx('BO Emp ID', hasRcl ? (hasFarm ? 8 : 7) : 6);
+  const cEmail = idx('BO Email', hasRcl ? (hasFarm ? 9 : 8) : 7);
+  const cAbm = idx('ABM HQ Name', hasRcl ? (hasFarm ? 10 : 9) : 8);
+  const cCfa = idx('CFA', hasRcl ? (hasFarm ? 11 : 10) : 9);
+  const cHqType = idx('HQ Type', hasRcl ? (hasFarm ? 12 : 11) : 10);
+  const cTrust = idx('Trust Photo URL', hasRcl ? (hasFarm ? 13 : 12) : 11);
+  const cQual = idx('Quality Photo URL', hasRcl ? (hasFarm ? 14 : 13) : 12);
+  const cLeg = idx('Legacy Photo URL', hasRcl ? (hasFarm ? 15 : 14) : 13);
+  const cView = idx('Collage View Link', hasRcl ? (hasFarm ? 17 : 16) : 15);
+  const cDl = idx('Collage Download Link', hasRcl ? (hasFarm ? 18 : 17) : 16);
 
   return rows.slice(1)
-    .filter(r => String(r[cRcl] || '').trim() || String(r[cMobile] || '').trim())
+    .filter(r => String(r[cMobile] || '').trim() || (cRcl >= 0 && String(r[cRcl] || '').trim()))
     .map(r => ({
-      rclNumber: String(r[cRcl] || ''),
+      rclNumber: cRcl >= 0 ? String(r[cRcl] || '') : '',
       mobile: String(r[cMobile] || ''),
       name: String(r[cName] || ''),
-      farmName: String(r[cFarm] || ''),
+      farmName: cFarm >= 0 ? String(r[cFarm] || '') : '',
       bu: String(r[cBu] || ''),
       region: String(r[cRegion] || ''),
       boHq: String(r[cHq] || ''),
